@@ -598,6 +598,314 @@
         font-size: 14px;
       }
     }
+  
+
+    /* ===== MOBILE CLEANUP OVERRIDES =====
+       Desktop styles remain unchanged; these rules only refine small screens. */
+    @media (max-width: 768px) {
+      html, body {
+        overflow-x: clip;
+      }
+
+      nav {
+        min-height: 64px;
+        height: auto;
+        padding: 12px 5%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .logo {
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .logo-text {
+        font-size: 22px;
+      }
+
+      .ditto-logo-nav {
+        width: 30px;
+        height: 30px;
+      }
+
+      .nav-links {
+        width: auto;
+        display: flex;
+        flex: 0 0 auto;
+        gap: 7px;
+      }
+
+      .nav-links button {
+        width: auto;
+        min-width: 72px;
+        padding: 9px 13px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .hero-section {
+        min-height: auto;
+        padding: 48px 7% 58px;
+      }
+
+      .ditto-logo-hero {
+        margin-bottom: 22px;
+      }
+
+      h1 {
+        max-width: 560px;
+        font-size: clamp(32px, 7.5vw, 44px);
+        line-height: 1.13;
+        letter-spacing: -1px;
+        margin-bottom: 15px;
+        text-wrap: balance;
+      }
+
+      .hero-subtitle {
+        max-width: 440px;
+        font-size: 15px;
+        line-height: 1.65;
+        margin-bottom: 25px;
+      }
+
+      .btn {
+        width: auto;
+        min-width: 190px;
+        max-width: 100%;
+        padding: 14px 25px;
+        font-size: 15px;
+      }
+
+      .thought-marquee {
+        padding: 42px 0 48px;
+      }
+
+      .marquee-title {
+        padding: 0 6%;
+        font-size: clamp(27px, 6.5vw, 38px);
+        text-wrap: balance;
+      }
+
+      .marquee-sub {
+        padding: 0 7%;
+        margin-bottom: 25px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .slider {
+        padding: 18px 0 24px;
+        margin-top: 0;
+      }
+
+      .slider::before,
+      .slider::after {
+        width: 28px;
+      }
+
+      .track {
+        gap: 14px;
+      }
+
+      .card {
+        width: min(78vw, 310px);
+        padding: 19px;
+        border-radius: 19px;
+      }
+
+      .user {
+        font-size: 17px;
+        margin-bottom: 11px;
+      }
+
+      .text {
+        font-size: 13px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .trans {
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .match {
+        margin-top: 15px;
+        font-size: 11px;
+      }
+
+      .why-ditto {
+        padding: 45px 7% 55px;
+      }
+
+      .why-ditto h2 {
+        font-size: clamp(27px, 6vw, 36px);
+        line-height: 1.15;
+        margin-bottom: 20px;
+      }
+
+      .why-ditto .quote {
+        max-width: 520px;
+        font-size: clamp(19px, 4.8vw, 25px);
+        line-height: 1.45;
+        margin-bottom: 28px;
+      }
+
+      .compare-grid {
+        width: 100%;
+        max-width: 460px;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .compare-card {
+        padding: 21px;
+        border-radius: 19px;
+      }
+
+      .compare-card .icon {
+        margin-bottom: 10px;
+      }
+
+      .compare-card .label {
+        margin-bottom: 10px;
+      }
+
+      .compare-card li {
+        font-size: 13px;
+        line-height: 1.75;
+        padding-left: 17px;
+      }
+
+      .final-cta {
+        padding: 15px 7% 55px;
+      }
+
+      .btn-large {
+        font-size: 15px;
+        padding: 15px 24px;
+      }
+
+      footer {
+        padding: 25px 7%;
+      }
+
+      footer p {
+        font-size: 12px;
+      }
+
+      .toast {
+        width: calc(100% - 32px);
+        max-width: 360px;
+        bottom: 18px;
+        padding: 12px 16px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav {
+        padding: 11px 4%;
+        gap: 8px;
+      }
+
+      .logo-text {
+        font-size: 20px;
+      }
+
+      .ditto-logo-nav {
+        width: 27px;
+        height: 27px;
+      }
+
+      .nav-links {
+        gap: 6px;
+      }
+
+      .nav-links button {
+        min-width: 64px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .hero-section {
+        padding: 40px 6% 48px;
+      }
+
+      h1 {
+        font-size: clamp(30px, 8.2vw, 36px);
+        letter-spacing: -0.8px;
+      }
+
+      .hero-subtitle {
+        font-size: 14px;
+      }
+
+      .thought-marquee {
+        padding-top: 35px;
+        padding-bottom: 38px;
+      }
+
+      .card {
+        width: 82vw;
+        max-width: 295px;
+        padding: 17px;
+      }
+
+      .slider::before,
+      .slider::after {
+        width: 16px;
+      }
+
+      .why-ditto {
+        padding: 38px 6% 45px;
+      }
+
+      .compare-card {
+        padding: 19px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .logo-text {
+        font-size: 18px;
+      }
+
+      .nav-links button {
+        min-width: 58px;
+        padding: 8px;
+        font-size: 10px;
+      }
+
+      .ditto-logo-nav {
+        width: 24px;
+        height: 24px;
+      }
+
+      .hero-section {
+        padding-left: 5%;
+        padding-right: 5%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg,
+      .leftMove,
+      .rightMove {
+        animation: none !important;
+      }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
   </style>
 
 
