@@ -1,572 +1,297 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ditto | Ditts</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; overflow-x: hidden; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #050510; color: white; min-height: 100vh; min-height: 100dvh;
-      padding-bottom: 80px;
-    }
-
-    .bg {
-      position: fixed; inset: 0; z-index: -2;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.35), transparent 30%),
-        radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.25), transparent 30%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.2), transparent 30%);
-      filter: blur(80px); animation: bgMove 10s infinite alternate ease-in-out;
-    }
-    @keyframes bgMove { 100% { transform: scale(1.08); } }
-
-    .page-header {
-      padding: 20px 6% 10px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .page-title {
-      font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;
-    }
-    .page-subtitle { color: #64748b; font-size: 14px; }
-
-    .fab {
-      position: fixed; bottom: 84px; right: 20px;
-      width: 56px; height: 56px; border-radius: 50%;
-      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
-      border: none; color: white; font-size: 28px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; z-index: 999;
-      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .fab:hover { transform: scale(1.1); box-shadow: 0 6px 30px rgba(139, 92, 246, 0.6); }
-
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(8px); z-index: 2000;
-      display: none; align-items: flex-end; justify-content: center;
-      opacity: 0; transition: opacity 0.3s ease;
-    }
-    .modal-overlay.show { display: flex; opacity: 1; }
-    .modal-content {
-      background: #0a0a1a;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 24px 24px 0 0;
-      width: 100%; max-width: 600px; padding: 24px;
-      transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .modal-overlay.show .modal-content { transform: translateY(0); }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px;
-    }
-    .modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; }
-    .modal-close {
-      background: none; border: none; color: #94a3b8; font-size: 24px;
-      cursor: pointer; padding: 4px;
-    }
-    .ditt-textarea {
-      width: 100%; min-height: 120px; padding: 16px;
-      border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03); color: white;
-      font-size: 15px; font-family: 'Inter', sans-serif;
-      resize: vertical; outline: none; margin-bottom: 12px;
-    }
-    .ditt-textarea::placeholder { color: #475569; }
-    .ditt-textarea:focus {
-      border-color: rgba(139, 92, 246, 0.4);
-      box-shadow: 0 0 20px rgba(139, 92, 246, 0.1);
-    }
-    .btn-post {
-      width: 100%; padding: 14px; border-radius: 40px;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4); color: white;
-      border: none; font-size: 15px; font-weight: 600;
-      font-family: 'Inter', sans-serif; cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .btn-post:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); }
-    .btn-post:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-    .feed-container {
-      max-width: 600px; margin: 0 auto; padding: 0 6%;
-    }
-    .ditt-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-radius: 20px; padding: 20px 22px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-      transition: all 0.3s ease;
-    }
-    .ditt-card:hover {
-      border-color: rgba(139, 92, 246, 0.15);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 30px rgba(139, 92, 246, 0.05);
-    }
-    .ditt-header {
-      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
-    }
-    .ditt-avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0;
-    }
-    .ditt-meta { flex: 1; }
-    .ditt-name { font-size: 14px; font-weight: 600; color: white; }
-    .ditt-id { font-size: 12px; color: #64748b; }
-    .ditt-time { font-size: 12px; color: #475569; }
-    .ditt-text {
-      font-size: 15px; color: #e2e8f0; line-height: 1.6; margin-bottom: 14px;
-    }
-    .ditt-actions {
-      display: flex; gap: 20px; padding-top: 12px;
-      border-top: 1px solid rgba(255,255,255,0.04);
-    }
-    .ditt-action {
-      display: flex; align-items: center; gap: 6px;
-      color: #64748b; font-size: 13px; cursor: pointer;
-      transition: color 0.3s ease; user-select: none;
-    }
-    .ditt-action:hover { color: #a78bfa; }
-    .ditt-action.active { color: #a78bfa; }
-
-    .match-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 10px; border-radius: 20px;
-      font-size: 11px; font-weight: 600;
-    }
-    .match-true { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.2); }
-    .match-strong { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
-    .match-ditto { background: rgba(139, 92, 246, 0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.2); }
-    .match-none { background: rgba(100,116,139,0.1); color: #64748b; border: 1px solid rgba(100,116,139,0.2); }
-
-    .comments-section {
-      display: none; margin-top: 14px; padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.04);
-    }
-    .comments-section.show { display: block; }
-    .comment-input-row {
-      display: flex; gap: 10px; margin-bottom: 12px;
-    }
-    .comment-input {
-      flex: 1; padding: 10px 14px; border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03); color: white;
-      font-size: 14px; font-family: 'Inter', sans-serif; outline: none;
-    }
-    .comment-input::placeholder { color: #475569; }
-    .comment-btn {
-      padding: 10px 18px; border-radius: 20px;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-      color: white; border: none; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.3s ease;
-    }
-    .comment-btn:hover { box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); }
-    .comment {
-      display: flex; gap: 10px; margin-bottom: 10px;
-      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.03);
-    }
-    .comment:last-child { border-bottom: none; }
-    .comment-avatar {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: rgba(139,92,246,0.15);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; flex-shrink: 0;
-    }
-    .comment-body { flex: 1; }
-    .comment-name { font-size: 12px; font-weight: 600; color: #a78bfa; }
-    .comment-text { font-size: 13px; color: #cbd5e1; line-height: 1.4; margin-top: 2px; }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      height: 64px; background: rgba(5, 5, 16, 0.85);
-      backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      display: flex; justify-content: space-around; align-items: center;
-      z-index: 1000; padding: 0 10px;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 3px; color: #64748b; text-decoration: none;
-      font-size: 11px; font-weight: 500; transition: all 0.3s ease;
-      cursor: pointer; padding: 6px 16px; border-radius: 12px;
-    }
-    .nav-item .icon { font-size: 20px; }
-    .nav-item:hover, .nav-item.active { color: #a78bfa; }
-    .nav-item.active { background: rgba(139, 92, 246, 0.08); }
-
-    .empty-state {
-      text-align: center; padding: 60px 20px; color: #475569;
-    }
-    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
-    .empty-state h3 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #94a3b8; margin-bottom: 8px; }
-    .empty-state p { font-size: 14px; }
-
-    .loading-feed {
-      text-align: center; padding: 40px; color: #64748b;
-    }
-    .loading-feed .spinner {
-      width: 32px; height: 32px; border: 2px solid rgba(139,92,246,0.2);
-      border-top-color: #8b5cf6; border-radius: 50%;
-      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .toast {
-      position: fixed; bottom: 80px; left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(139, 92, 246, 0.95); backdrop-filter: blur(20px);
-      color: white; padding: 14px 28px; border-radius: 16px;
-      font-size: 14px; font-weight: 500; z-index: 3000;
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: 'Inter', sans-serif; pointer-events: none;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .toast.error { background: rgba(239, 68, 68, 0.95); }
-    .toast.success { background: rgba(16, 185, 129, 0.95); }
-
-    @media(max-width: 480px) {
-      .page-title { font-size: 22px; }
-      .ditt-card { padding: 16px 18px; }
-    }
-  </style>
-
-<base target="_blank">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ditto | Ditts</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Kalam&family=Hind+Siliguri:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ece8ff;--ink:#1b1242;--soft:#453b6e;--violet:#6b3df5;--lime:#c8f560;--sky:#8fe3ff;--sun:#ffe066;--rose:#ffb3d1;--head:'Bricolage Grotesque',sans-serif;--line:2px solid var(--ink)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(rgba(27,18,66,.16) 1.2px,transparent 1.5px) 0 0/24px 24px var(--paper);min-height:100vh;padding-bottom:160px}
+.page-title,.modal-title,.ditt-name,h3{font-family:var(--head);font-weight:800}
+.page-header,.feed-container{max-width:600px;margin:auto;padding:24px 20px 0}
+.page-title{font-size:36px;line-height:1.1}
+.page-subtitle,.ditt-id,.ditt-time,.note{color:var(--soft);font-size:13px}
+.ditt-card{background:var(--sun);border:var(--line);border-radius:6px 6px 28px 6px;box-shadow:7px 7px 0 var(--ink);padding:18px;margin-bottom:26px;overflow-wrap:anywhere}
+.ditt-card:nth-child(4n+2){background:var(--sky)}
+.ditt-card:nth-child(4n+3){background:var(--lime)}
+.ditt-card:nth-child(4n){background:var(--rose)}
+.ditt-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ditt-avatar,.comment-avatar{display:flex;align-items:center;justify-content:center;background:#fff;border:var(--line);border-radius:50%;flex-shrink:0}
+.ditt-avatar{width:44px;height:44px;font-size:21px}
+.ditt-meta{flex:1;min-width:0}
+.ditt-side{text-align:right}
+.match-badge{display:inline-block;background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}
+.ditt-text{font-family:'Kalam','Hind Siliguri',cursive;font-size:19px;line-height:1.55;margin-bottom:14px;white-space:pre-wrap}
+.ditt-actions{display:flex;gap:12px}
+.ditt-action,.comment-btn,.btn-post,.fab,.modal-close,.retry{font-family:var(--head);font-weight:800;color:var(--ink);background:#fff;border:var(--line);border-radius:14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:.15s}
+.ditt-action{padding:6px 14px;font-size:14px}
+.ditt-action.active{background:var(--rose)}
+.ditt-action:hover,.comment-btn:hover,.btn-post:hover,.fab:hover,.modal-close:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.ditt-action:active,.comment-btn:active,.btn-post:active,.fab:active,.modal-close:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.6;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.comments-section{display:none;margin-top:16px;padding-top:14px;border-top:var(--line)}
+.comments-section.show{display:block}
+.comment-input-row{display:flex;gap:10px;margin-bottom:12px}
+.comment-input,.ditt-textarea{width:100%;border:var(--line);border-radius:14px;padding:11px 14px;font:16px 'DM Sans',sans-serif;color:var(--ink);background:#fff}
+.comment-input{flex:1;min-width:0}
+.comment-btn{padding:8px 16px}
+.comment{display:flex;gap:10px;margin-bottom:10px}
+.comment-avatar{width:30px;height:30px;font-size:14px}
+.comment-body{background:#fff;border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:14px;line-height:1.45}
+.comment-name{font-weight:700;color:var(--violet);font-size:12px}
+.fab{position:fixed;right:20px;bottom:92px;z-index:999;background:var(--violet);color:#fff;font-size:17px;padding:14px 22px;box-shadow:4px 4px 0 var(--ink)}
+.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(27,18,66,.6);display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-content{width:100%;max-width:600px;background:var(--paper);border:var(--line);border-radius:26px 26px 0 0;padding:22px 20px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-title{font-size:24px}
+.modal-close{width:38px;height:38px;font-size:22px}
+.ditt-textarea{min-height:130px;resize:vertical;margin-bottom:14px}
+.btn-post{width:100%;padding:14px;font-size:17px;background:var(--lime);margin-bottom:12px}
+.empty-state,.loading-feed{text-align:center;padding:50px 20px}
+.spinner{width:38px;height:38px;border:4px solid #fff;border-top-color:var(--violet);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:var(--line)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;padding:5px 14px;border:2px solid transparent;border-radius:12px}
+.nav-item .icon{font-size:20px}
+.nav-item.active,.nav-item:hover{background:var(--lime);border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:92px;z-index:3000;width:max-content;max-width:calc(100% - 32px);transform:translateX(-50%);background:var(--sun);border:var(--line);border-radius:14px;padding:13px 20px;font-weight:700;box-shadow:4px 4px 0 var(--ink);opacity:0;visibility:hidden;transition:.3s}
+.toast.show{opacity:1;visibility:visible}
+.toast.error{background:var(--rose)}
+.toast.success{background:var(--lime)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.spinner{animation:none}}
+</style>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
 
-  <div class="page-header">
-    <div>
-      <div class="page-title">Ditts</div>
-      <div class="page-subtitle">Say what you can't say anywhere</div>
+<header class="page-header">
+  <div class="page-title">Ditts</div>
+  <div class="page-subtitle">Say what you can't say anywhere</div>
+</header>
+
+<main class="feed-container" id="feedContainer">
+  <div class="loading-feed"><div class="spinner"></div>Loading ditts...</div>
+</main>
+
+<button class="fab" id="fabBtn" onclick="openModal()">+ New Ditt</button>
+
+<div class="modal-overlay" id="createModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Share a Ditt</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
     </div>
+    <textarea class="ditt-textarea" id="dittText" aria-label="Your ditt" placeholder="What's on your mind?"></textarea>
+    <button class="btn-post" id="postBtn" onclick="postDitt()">Post Ditt</button>
+    <p class="note">Your display name appears with this post. If you're in danger or thinking of harming yourself, contact emergency services. In India, Tele-MANAS: 14416.</p>
   </div>
+</div>
 
-  <div class="feed-container" id="feedContainer">
-    <div class="loading-feed" id="loadingFeed">
-      <div class="spinner"></div>
-      <div>Loading ditts...</div>
-    </div>
-  </div>
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
+  <a href="ditts.html" class="nav-item active"><span class="icon">&#128172;</span>Ditts</a>
+  <a href="dittos.html" class="nav-item"><span class="icon">&#129309;</span>Dittos</a>
+  <a href="profile.html" class="nav-item"><span class="icon">&#128100;</span>Profile</a>
+</nav>
 
-  <button class="fab" id="fabBtn" onclick="openModal()">&#43;</button>
+<div id="toast" class="toast" role="status"></div>
 
-  <div class="modal-overlay" id="createModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div class="modal-title">Share a Ditt</div>
-        <button class="modal-close" onclick="closeModal()">&times;</button>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, addDoc, query, orderBy, onSnapshot, updateDoc, arrayUnion, arrayRemove, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
+  authDomain: "dittoweb.firebaseapp.com",
+  projectId: "dittoweb",
+  storageBucket: "dittoweb.firebasestorage.app",
+  messagingSenderId: "902164300349",
+  appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
+  measurementId: "G-JP34BSJ3RB"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+const avatars = { '1':'&#129504;','2':'&#10084;&#65039;','3':'&#128064;','4':'&#128170;','5':'&#128066;','6':'&#128099;','7':'&#129782;','8':'&#129309;','9':'&#128068;','10':'&#9995;' };
+// Makes user-written text safe to place inside HTML
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let currentUser = null, myData = null;
+const openComments = new Set(); // keeps threads open when the feed refreshes
+const drafts = {};              // keeps half-typed comments too
+
+function showToast(msg, type = '') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  currentUser = user;
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!snap.exists() || !snap.data().profileComplete) { window.location.href = 'quiz.html'; return; }
+    myData = snap.data();
+    loadFeed();
+  } catch (err) {
+    showToast('Error loading profile: ' + err.message, 'error');
+  }
+});
+
+const emptyState = (title, text) => `<div class="empty-state"><h3>${title}</h3><p>${text}</p></div>`;
+
+function loadFeed() {
+  onSnapshot(query(collection(db, 'ditts'), orderBy('createdAt', 'desc')), (snapshot) => {
+    const feed = $('feedContainer');
+    if (snapshot.empty) {
+      feed.innerHTML = emptyState('No ditts yet', 'Be the first to share your thoughts!');
+      return;
+    }
+    const focused = document.activeElement?.id;
+    feed.replaceChildren(...snapshot.docs.map(d => createCard(d.data(), d.id)));
+    if (focused?.startsWith('commentInput-')) $(focused)?.focus();
+  }, (err) => {
+    console.error('Feed error:', err);
+    $('feedContainer').innerHTML = emptyState('Connection issue', 'Please check your internet and refresh.');
+  });
+}
+
+function tierOf(a, b) {
+  if (!a || !b || !a.drive || a.drive !== b.drive) return 'No Ditto';
+  const n = ['energy', 'heart', 'drive'].filter(d => a[d] && a[d] === b[d]).length;
+  return n === 3 ? 'True Ditto' : n === 2 ? 'Strong Ditto' : 'Ditto';
+}
+
+function createCard(ditt, id) {
+  const card = document.createElement('article');
+  card.className = 'ditt-card';
+  const likes = ditt.likes || [], comments = ditt.comments || [];
+  const liked = likes.includes(currentUser.uid);
+  const tier = tierOf(myData.dittoid, ditt.authorDittoid);
+  const heart = { 'True Ditto':'💚', 'Strong Ditto':'💛', 'Ditto':'💜' }[tier] || '';
+  const time = ditt.createdAt?.toDate ? timeSince(ditt.createdAt.toDate()) : 'Just now';
+
+  card.innerHTML = `
+    <div class="ditt-header">
+      <div class="ditt-avatar">${avatars[ditt.authorAvatar] || '&#129504;'}</div>
+      <div class="ditt-meta">
+        <div class="ditt-name">${esc(ditt.authorName || 'Anonymous')}</div>
+        <div class="ditt-id">${esc(ditt.authorDittoidCode || 'd/---')}</div>
       </div>
-      <textarea class="ditt-textarea" id="dittText" placeholder="What's on your mind? Say what you can't say anywhere..."></textarea>
-      <button class="btn-post" id="postBtn" onclick="postDitt()">Post Ditt</button>
+      <div class="ditt-side">
+        <div class="ditt-time">${time}</div>
+        <span class="match-badge">${heart} ${tier}</span>
+      </div>
     </div>
-  </div>
+    <div class="ditt-text">${esc(ditt.text)}</div>
+    <div class="ditt-actions">
+      <button class="ditt-action like ${liked ? 'active' : ''}" aria-pressed="${liked}" aria-label="Like">${liked ? '❤️' : '🤍'} ${likes.length}</button>
+      <button class="ditt-action talk" aria-label="Comments">💬 ${comments.length}</button>
+    </div>
+    <div class="comments-section ${openComments.has(id) ? 'show' : ''}">
+      <div class="comment-input-row">
+        <input type="text" class="comment-input" id="commentInput-${id}" placeholder="Write a comment...">
+        <button class="comment-btn">Send</button>
+      </div>
+      ${comments.length ? comments.map(c => `
+        <div class="comment">
+          <div class="comment-avatar">${avatars[c.authorAvatar] || '&#129504;'}</div>
+          <div class="comment-body"><div class="comment-name">${esc(c.authorName)}</div>${esc(c.text)}</div>
+        </div>`).join('') : '<p class="note">No comments yet. Be the first!</p>'}
+    </div>`;
 
-  <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
-    <a href="ditts.html" class="nav-item active"><span class="icon">&#128172;</span>Ditts</a>
-    <a href="dittos.html" class="nav-item"><span class="icon">&#129309;</span>Dittos</a>
-    <a href="profile.html" class="nav-item"><span class="icon">&#128100;</span>Profile</a>
-  </nav>
+  const input = card.querySelector('.comment-input');
+  input.value = drafts[id] || '';
+  input.oninput = () => drafts[id] = input.value;
+  input.onkeydown = (e) => { if (e.key === 'Enter') postComment(id, input); };
+  card.querySelector('.comment-btn').onclick = () => postComment(id, input);
+  card.querySelector('.like').onclick = () => toggleLike(id, liked);
+  card.querySelector('.talk').onclick = () => {
+    const open = card.querySelector('.comments-section').classList.toggle('show');
+    open ? openComments.add(id) : openComments.delete(id);
+  };
+  return card;
+}
 
-  <div id="toast" class="toast"></div>
+async function toggleLike(id, liked) {
+  try {
+    await updateDoc(doc(db, 'ditts', id), { likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+  } catch (err) {
+    showToast('Error updating like', 'error');
+  }
+}
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, collection, addDoc, query, orderBy, onSnapshot, updateDoc, arrayUnion, arrayRemove, serverTimestamp, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+async function postComment(id, input) {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = drafts[id] = '';
+  try {
+    await updateDoc(doc(db, 'ditts', id), { comments: arrayUnion({
+      authorId: currentUser.uid,
+      authorName: myData.displayName || 'Ditto User',
+      authorAvatar: myData.avatar || '1',
+      text,
+      createdAt: new Date().toISOString()
+    }) });
+  } catch (err) {
+    drafts[id] = text;
+    const box = $('commentInput-' + id);
+    if (box) box.value = text;
+    showToast('Failed to post comment', 'error');
+  }
+}
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
-      authDomain: "dittoweb.firebaseapp.com",
-      projectId: "dittoweb",
-      storageBucket: "dittoweb.firebasestorage.app",
-      messagingSenderId: "902164300349",
-      appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
-      measurementId: "G-JP34BSJ3RB"
-    };
+window.openModal = () => {
+  $('createModal').classList.add('show');
+  $('dittText').focus();
+};
+window.closeModal = () => $('createModal').classList.remove('show'); // draft is kept
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Enable offline persistence
-    try {
-      await enableNetwork(db);
-    } catch(e) { console.log("Network enable:", e); }
-
-    let currentUser = null;
-    let myData = null;
-    let myDittoid = null;
-    const avatars = { '1': '&#129504;', '2': '&#10084;&#65039;', '3': '&#128064;', '4': '&#128170;', '5': '&#128066;', '6': '&#128099;', '7': '&#129782;', '8': '&#129309;', '9': '&#128068;', '10': '&#9995;' };
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
-      currentUser = user;
-      try {
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (!userDoc.exists() || !userDoc.data().profileComplete) {
-          window.location.href = 'quiz.html'; return;
-        }
-        myData = userDoc.data();
-        myDittoid = myData.dittoid || {};
-        loadFeed();
-      } catch (err) {
-        showToast('Error loading profile: ' + err.message, 'error');
-      }
+window.postDitt = async () => {
+  const text = $('dittText').value.trim();
+  if (!text) return showToast('Write something first!', 'error');
+  if (!myData) return showToast('Not ready yet. Please wait...', 'error');
+  const btn = $('postBtn');
+  btn.disabled = true;
+  btn.textContent = 'Posting...';
+  try {
+    await addDoc(collection(db, 'ditts'), {
+      text,
+      authorId: currentUser.uid,
+      authorName: myData.displayName || 'Ditto User',
+      authorDittoid: myData.dittoid || {},
+      authorDittoidCode: myData.dittoidCode || 'd/---',
+      authorAvatar: myData.avatar || '1',
+      likes: [],
+      comments: [],
+      createdAt: serverTimestamp()
     });
+    $('dittText').value = '';
+    closeModal();
+    showToast('Ditt posted!', 'success');
+    await updateDoc(doc(db, 'users', currentUser.uid), { dittsCount: increment(1) });
+  } catch (err) {
+    console.error('Post error:', err);
+    showToast('Something went wrong. Check the feed before trying again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Post Ditt';
+  }
+};
 
-    function loadFeed() {
-      const q = query(collection(db, 'ditts'), orderBy('createdAt', 'desc'));
-      onSnapshot(q, (snapshot) => {
-        const container = document.getElementById('feedContainer');
-        if (snapshot.empty) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <div class="icon">&#128172;</div>
-              <h3>No ditts yet</h3>
-              <p>Be the first to share your thoughts!</p>
-            </div>`;
-          return;
-        }
-        container.innerHTML = '';
-        snapshot.forEach((docSnap) => {
-          const ditt = docSnap.data();
-          const dittId = docSnap.id;
-          const card = createDittCard(ditt, dittId);
-          container.appendChild(card);
-        });
-      }, (err) => {
-        console.error("Feed error:", err);
-        document.getElementById('feedContainer').innerHTML = `
-          <div class="empty-state">
-            <div class="icon">&#9888;</div>
-            <h3>Connection issue</h3>
-            <p>Please check your internet and refresh.</p>
-          </div>`;
-      });
-    }
-
-    function createDittCard(ditt, dittId) {
-      const div = document.createElement('div');
-      div.className = 'ditt-card';
-
-      let matchHtml = '';
-      if (myDittoid && ditt.authorDittoid && Object.keys(myDittoid).length > 0) {
-        const tier = tierOf(myDittoid, ditt.authorDittoid);
-        const tierClass = tier.tier === 'True Ditto' ? 'match-true' :
-                          tier.tier === 'Strong Ditto' ? 'match-strong' :
-                          tier.tier === 'Ditto' ? 'match-ditto' : 'match-none';
-        const emoji = tier.tier === 'True Ditto' ? '&#128154;' :
-                      tier.tier === 'Strong Ditto' ? '&#128155;' :
-                      tier.tier === 'Ditto' ? '&#128156;' : '';
-        matchHtml = `<span class="match-badge ${tierClass}">${emoji} ${tier.tier}</span>`;
-      }
-
-      const timeAgo = ditt.createdAt ? timeSince(ditt.createdAt.toDate ? ditt.createdAt.toDate() : new Date(ditt.createdAt)) : 'Just now';
-      const liked = ditt.likes && ditt.likes.includes(currentUser.uid);
-      const likeClass = liked ? 'active' : '';
-      const likeCount = ditt.likes ? ditt.likes.length : 0;
-      const commentCount = ditt.comments ? ditt.comments.length : 0;
-
-      div.innerHTML = `
-        <div class="ditt-header">
-          <div class="ditt-avatar">${avatars[ditt.authorAvatar] || '&#129504;'}</div>
-          <div class="ditt-meta">
-            <div class="ditt-name">${escapeHtml(ditt.authorName || 'Anonymous')}</div>
-            <div class="ditt-id">${ditt.authorDittoidCode || 'd/---'}</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="ditt-time">${timeAgo}</div>
-            ${matchHtml}
-          </div>
-        </div>
-        <div class="ditt-text">${escapeHtml(ditt.text)}</div>
-        <div class="ditt-actions">
-          <div class="ditt-action ${likeClass}" onclick="toggleLike('${dittId}', this)">
-            <span>${liked ? '&#10084;&#65039;' : '&#129293;'}</span> <span>${likeCount}</span>
-          </div>
-          <div class="ditt-action" onclick="toggleComments('${dittId}', this)">
-            <span>&#128172;</span> <span>${commentCount}</span>
-          </div>
-        </div>
-        <div class="comments-section" id="comments-${dittId}">
-          <div class="comment-input-row">
-            <input type="text" class="comment-input" id="commentInput-${dittId}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')postComment('${dittId}')">
-            <button class="comment-btn" onclick="postComment('${dittId}')">Send</button>
-          </div>
-          <div id="commentsList-${dittId}"></div>
-        </div>
-      `;
-      return div;
-    }
-
-    function tierOf(a, b) {
-      if (!a || !b) return { tier: 'No Ditto', n: 0, driveMatch: false };
-      const dims = ['energy', 'heart', 'drive'];
-      const matches = dims.filter(d => a[d] && b[d] && a[d] === b[d]);
-      const n = matches.length;
-      const driveMatch = a.drive && b.drive && a.drive === b.drive;
-      if (!driveMatch) return { tier: 'No Ditto', n, driveMatch };
-      if (n === 3) return { tier: 'True Ditto', n, driveMatch };
-      if (n === 2) return { tier: 'Strong Ditto', n, driveMatch };
-      if (n === 1) return { tier: 'Ditto', n, driveMatch };
-      return { tier: 'No Ditto', n, driveMatch };
-    }
-
-    window.openModal = function() {
-      document.getElementById('createModal').classList.add('show');
-      document.getElementById('dittText').focus();
-    };
-    window.closeModal = function() {
-      document.getElementById('createModal').classList.remove('show');
-      document.getElementById('dittText').value = '';
-    };
-
-    window.postDitt = async function() {
-      const text = document.getElementById('dittText').value.trim();
-      if (!text) { showToast('Write something first!', 'error'); return; }
-      if (!currentUser || !myData) { showToast('Not ready yet. Please wait...', 'error'); return; }
-
-      const btn = document.getElementById('postBtn');
-      btn.disabled = true; btn.textContent = 'Posting...';
-
-      try {
-        await addDoc(collection(db, 'ditts'), {
-          text: text,
-          authorId: currentUser.uid,
-          authorName: myData.displayName || 'Ditto User',
-          authorDittoid: myData.dittoid || {},
-          authorDittoidCode: myData.dittoidCode || 'd/---',
-          authorAvatar: myData.avatar || '1',
-          likes: [],
-          comments: [],
-          createdAt: serverTimestamp()
-        });
-        // Update user's ditts count
-        await updateDoc(doc(db, 'users', currentUser.uid), {
-          dittsCount: (myData.dittsCount || 0) + 1
-        });
-        myData.dittsCount = (myData.dittsCount || 0) + 1;
-        closeModal();
-        showToast('Ditt posted!', 'success');
-      } catch (err) {
-        console.error("Post error:", err);
-        showToast('Failed to post. Please check your connection and try again.', 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Post Ditt';
-      }
-    };
-
-    window.toggleLike = async function(dittId, el) {
-      if (!currentUser) return;
-      try {
-        const dittRef = doc(db, 'ditts', dittId);
-        const dittSnap = await getDoc(dittRef);
-        if (!dittSnap.exists()) return;
-        const likes = dittSnap.data().likes || [];
-        const liked = likes.includes(currentUser.uid);
-
-        if (liked) {
-          await updateDoc(dittRef, { likes: arrayRemove(currentUser.uid) });
-          el.classList.remove('active');
-          el.querySelector('span:first-child').innerHTML = '&#129293;';
-        } else {
-          await updateDoc(dittRef, { likes: arrayUnion(currentUser.uid) });
-          el.classList.add('active');
-          el.querySelector('span:first-child').innerHTML = '&#10084;&#65039;';
-        }
-      } catch (err) {
-        showToast('Error updating like', 'error');
-      }
-    };
-
-    window.toggleComments = async function(dittId, el) {
-      const section = document.getElementById('comments-' + dittId);
-      const isOpen = section.classList.contains('show');
-      if (isOpen) { section.classList.remove('show'); return; }
-      section.classList.add('show');
-      loadComments(dittId);
-    };
-
-    async function loadComments(dittId) {
-      try {
-        const dittRef = doc(db, 'ditts', dittId);
-        const dittSnap = await getDoc(dittRef);
-        const comments = dittSnap.data().comments || [];
-        const list = document.getElementById('commentsList-' + dittId);
-        if (comments.length === 0) {
-          list.innerHTML = '<div style="color:#475569;font-size:13px;padding:8px 0;">No comments yet. Be the first!</div>';
-        } else {
-          list.innerHTML = comments.map(c => `
-            <div class="comment">
-              <div class="comment-avatar">${avatars[c.authorAvatar] || '&#129504;'}</div>
-              <div class="comment-body">
-                <div class="comment-name">${escapeHtml(c.authorName)}</div>
-                <div class="comment-text">${escapeHtml(c.text)}</div>
-              </div>
-            </div>
-          `).join('');
-        }
-      } catch (err) {
-        console.error("Comments error:", err);
-      }
-    }
-
-    window.postComment = async function(dittId) {
-      const input = document.getElementById('commentInput-' + dittId);
-      const text = input.value.trim();
-      if (!text || !currentUser || !myData) return;
-
-      const comment = {
-        authorId: currentUser.uid,
-        authorName: myData.displayName || 'Ditto User',
-        authorAvatar: myData.avatar || '1',
-        text: text,
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        await updateDoc(doc(db, 'ditts', dittId), { comments: arrayUnion(comment) });
-        input.value = '';
-        loadComments(dittId);
-      } catch (err) {
-        showToast('Failed to post comment', 'error');
-      }
-    };
-
-    function timeSince(date) {
-      if (!date || isNaN(date.getTime())) return 'Just now';
-      const seconds = Math.floor((new Date() - date) / 1000);
-      if (seconds < 60) return 'Just now';
-      const minutes = Math.floor(seconds / 60);
-      if (minutes < 60) return minutes + 'm ago';
-      const hours = Math.floor(minutes / 60);
-      if (hours < 24) return hours + 'h ago';
-      const days = Math.floor(hours / 24);
-      return days + 'd ago';
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    window.showToast = function(msg, type = '') {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.className = 'toast show' + (type ? ' ' + type : '');
-      setTimeout(() => t.classList.remove('show'), 3000);
-    };
-  </script>
+function timeSince(date) {
+  const minutes = Math.floor((Date.now() - date) / 60000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return minutes + 'm ago';
+  if (minutes < 1440) return Math.floor(minutes / 60) + 'h ago';
+  return Math.floor(minutes / 1440) + 'd ago';
+}
+</script>
 </body>
 </html>
