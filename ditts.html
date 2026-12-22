@@ -90,6 +90,18 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </div>
 </div>
 
+<div class="modal-overlay" id="authPromptModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Join Ditto to Interact</div>
+      <button class="modal-close" onclick="closeAuthModal()" aria-label="Close">&times;</button>
+    </div>
+    <p class="note" style="margin-bottom:16px;">Sign up for free and take a quick 3-question quiz to create your Ditto ID, like, comment, and post.</p>
+    <button class="btn-post" onclick="location.href='login.html?mode=signup&next=ditts.html'">Sign Up &amp; Create Ditto ID</button>
+    <button class="btn-post" style="background:#fff;" onclick="location.href='login.html?next=ditts.html'">I Already Have an Account</button>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
   <a href="ditts.html" class="nav-item active"><span class="icon">&#128172;</span>Ditts</a>
@@ -131,23 +143,44 @@ function showToast(msg, type = '') {
   setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) { window.location.href = 'login.html'; return; }
-  currentUser = user;
-  try {
-    const snap = await getDoc(doc(db, 'users', user.uid));
-    if (!snap.exists() || !snap.data().profileComplete) { window.location.href = 'quiz.html'; return; }
-    myData = snap.data();
-    loadFeed();
-  } catch (err) {
-    showToast('Error loading profile: ' + err.message, 'error');
+let unsubscribeFeed = null;
+
+window.closeAuthModal = () => $('authPromptModal').classList.remove('show');
+
+function requireAuth(action) {
+  if (!currentUser) {
+    $('authPromptModal').classList.add('show');
+    return false;
   }
+  if (!myData) {
+    window.location.href = 'quiz.html';
+    return false;
+  }
+  if (action) action();
+  return true;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user || null;
+  myData = null;
+  if (user) {
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists() && snap.data().profileComplete) {
+        myData = snap.data();
+      }
+    } catch (err) {
+      showToast('Error loading profile: ' + err.message, 'error');
+    }
+  }
+  loadFeed();
 });
 
 const emptyState = (title, text) => `<div class="empty-state"><h3>${title}</h3><p>${text}</p></div>`;
 
 function loadFeed() {
-  onSnapshot(query(collection(db, 'ditts'), orderBy('createdAt', 'desc')), (snapshot) => {
+  if (unsubscribeFeed) unsubscribeFeed();
+  unsubscribeFeed = onSnapshot(query(collection(db, 'ditts'), orderBy('createdAt', 'desc')), (snapshot) => {
     const feed = $('feedContainer');
     if (snapshot.empty) {
       feed.innerHTML = emptyState('No ditts yet', 'Be the first to share your thoughts!');
@@ -172,8 +205,8 @@ function createCard(ditt, id) {
   const card = document.createElement('article');
   card.className = 'ditt-card';
   const likes = ditt.likes || [], comments = ditt.comments || [];
-  const liked = likes.includes(currentUser.uid);
-  const tier = tierOf(myData.dittoid, ditt.authorDittoid);
+  const liked = currentUser ? likes.includes(currentUser.uid) : false;
+  const tier = myData ? tierOf(myData.dittoid, ditt.authorDittoid) : 'Ditto';
   const heart = { 'True Ditto':'💚', 'Strong Ditto':'💛', 'Ditto':'💜' }[tier] || '';
   const time = ditt.createdAt?.toDate ? timeSince(ditt.createdAt.toDate()) : 'Just now';
 
@@ -209,9 +242,9 @@ function createCard(ditt, id) {
   const input = card.querySelector('.comment-input');
   input.value = drafts[id] || '';
   input.oninput = () => drafts[id] = input.value;
-  input.onkeydown = (e) => { if (e.key === 'Enter') postComment(id, input); };
-  card.querySelector('.comment-btn').onclick = () => postComment(id, input);
-  card.querySelector('.like').onclick = () => toggleLike(id, liked);
+  input.onkeydown = (e) => { if (e.key === 'Enter') requireAuth(() => postComment(id, input)); };
+  card.querySelector('.comment-btn').onclick = () => requireAuth(() => postComment(id, input));
+  card.querySelector('.like').onclick = () => requireAuth(() => toggleLike(id, liked));
   card.querySelector('.talk').onclick = () => {
     const open = card.querySelector('.comments-section').classList.toggle('show');
     open ? openComments.add(id) : openComments.delete(id);
@@ -247,10 +280,10 @@ async function postComment(id, input) {
   }
 }
 
-window.openModal = () => {
+window.openModal = () => requireAuth(() => {
   $('createModal').classList.add('show');
   $('dittText').focus();
-};
+});
 window.closeModal = () => $('createModal').classList.remove('show'); // draft is kept
 
 window.postDitt = async () => {
