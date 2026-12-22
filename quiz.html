@@ -3,251 +3,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ditto | Login</title>
+<title>Ditto | Build Your Ditto ID</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#ece8ff;--ink:#1b1242;--soft:#453b6e;--violet:#6b3df5;--pink:#ff5fa2;--lime:#c8f560;--sun:#ffe066;--head:'Bricolage Grotesque',sans-serif}
+:root{--paper:#ece8ff;--ink:#1b1242;--soft:#453b6e;--violet:#6b3df5;--pink:#ff5fa2;--lime:#c8f560;--sky:#8fe3ff;--sun:#ffe066;--head:'Bricolage Grotesque',sans-serif;--line:2px solid var(--ink)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(rgba(27,18,66,.16) 1.2px,transparent 1.5px) 0 0/24px 24px var(--paper);min-height:100vh;min-height:100dvh}
-h2,.logo,label{font-family:var(--head);font-weight:800}
-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 6%;background:var(--paper);border-bottom:2px solid var(--ink)}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(rgba(27,18,66,.16) 1.2px,transparent 1.5px) 0 0/24px 24px var(--paper);min-height:100vh;padding-bottom:60px}
+h1,h2,.logo,.btn-next,.option-title{font-family:var(--head);font-weight:800}
+nav{display:flex;justify-content:space-between;align-items:center;padding:12px 6%;background:var(--paper);border-bottom:var(--line)}
 .logo{display:flex;align-items:center;gap:8px;font-size:26px;color:var(--ink);text-decoration:none}
 .minds{display:inline-flex;gap:3px}
 .minds i{width:13px;height:19px;border-radius:60% 60% 35% 60%;background:var(--violet);transform:rotate(-35deg)}
 .minds i+i{background:var(--pink);transform:rotate(145deg)}
-.login-container{max-width:440px;margin:auto;padding:44px 20px 60px}
-.login-card{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:34px 28px;box-shadow:8px 8px 0 var(--ink)}
-.login-header{text-align:center;margin-bottom:26px}
-h2{font-size:34px;line-height:1.15;margin-bottom:8px}
-.login-header p,.toggle-text,.divider{color:var(--soft);font-size:14px}
-.form-group{margin-bottom:16px}
-label{display:block;font-size:14px;margin-bottom:6px}
-input{width:100%;padding:13px 16px;border:2px solid var(--ink);border-radius:14px;font:16px 'DM Sans',sans-serif;color:var(--ink)}
-input:focus{outline:none;box-shadow:4px 4px 0 var(--violet)}
-.btn-submit,.google-btn,.back-btn{font-family:var(--head);font-weight:800;color:var(--ink);border:2px solid var(--ink);border-radius:14px;cursor:pointer;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
-.back-btn{font-size:14px;padding:9px 16px;background:#fff}
-.btn-submit,.google-btn{width:100%;padding:14px;font-size:17px}
-.btn-submit{background:var(--violet);color:#fff;margin-top:8px}
-.google-btn{background:var(--lime);display:flex;justify-content:center;align-items:center;gap:10px}
-.google-btn svg{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
-.btn-submit:hover,.google-btn:hover,.back-btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.btn-submit:hover{background:#5527e0}
-.google-btn:hover,.back-btn:hover{background:var(--sun)}
-.btn-submit:active,.google-btn:active,.back-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
-button:disabled{opacity:.6;cursor:not-allowed}
-button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
-.divider{display:flex;align-items:center;gap:14px;margin:22px 0}
-.divider::before,.divider::after{content:"";flex:1;height:2px;background:var(--ink);opacity:.2}
-.toggle-text{text-align:center;margin-top:22px}
-.toggle-text button{font:800 15px var(--head);color:var(--violet);background:none;border:0;text-decoration:underline wavy var(--pink);cursor:pointer}
-.toast{position:fixed;left:50%;bottom:24px;width:max-content;max-width:calc(100% - 32px);padding:13px 22px;border:2px solid var(--ink);border-radius:14px;background:var(--sun);box-shadow:4px 4px 0 var(--ink);font-weight:700;text-align:center;transform:translateX(-50%);opacity:0;visibility:hidden;transition:.3s}
-.toast.show{opacity:1;visibility:visible}
-.toast.error{background:var(--pink)}
-.toast.success{background:var(--lime)}
-@media(max-width:480px){.logo{font-size:20px}.back-btn{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.wrap{max-width:560px;margin:auto;padding:28px 20px}
+.card{background:#fff;border:var(--line);border-radius:22px;padding:26px 22px;margin-bottom:22px;box-shadow:8px 8px 0 var(--ink)}
+h1{font-size:30px;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--soft);font-size:15px;line-height:1.5;margin-bottom:20px}
+.q-label{font-size:13px;font-weight:700;color:var(--violet);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+h2{font-size:21px;margin-bottom:14px}
+.options{display:flex;flex-direction:column;gap:12px}
+.option{display:block;width:100%;text-align:left;background:#fff;border:var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:.15s;font:inherit;color:var(--ink)}
+.option:hover{background:var(--sun);transform:translate(-2px,-2px)}
+.option.selected{background:var(--lime)}
+.option-title{font-size:16px;margin-bottom:3px}
+.option-desc{font-size:13px;color:var(--soft)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px 14px;border:var(--line);border-radius:14px;font:15px 'DM Sans',sans-serif;color:var(--ink);background:#fff}
+.avatars{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.av-btn{width:44px;height:44px;font-size:22px;border:var(--line);border-radius:50%;background:#fff;cursor:pointer}
+.av-btn.selected{background:var(--lime);box-shadow:3px 3px 0 var(--ink)}
+.btn-next{width:100%;padding:14px;font-size:17px;color:#fff;background:var(--violet);border:var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;margin-top:18px}
+.btn-next:disabled{opacity:.6;cursor:not-allowed}
+.code-pill{display:inline-block;margin-top:10px;padding:6px 14px;border:var(--line);border-radius:20px;background:var(--sun);font-family:var(--head);font-weight:800;color:var(--violet)}
 </style>
 </head>
 <body>
 
 <nav>
   <a href="index.html" class="logo"><span class="minds"><i></i><i></i></span>Ditto.</a>
-  <button type="button" class="back-btn" id="logoutBtn" onclick="logoutUser()" style="display:none;">&#8592; Logout</button>
-  <a href="index.html" class="back-btn" id="backHomeBtn">&#8592; Back to Home</a>
+  <span class="code-pill" id="liveCode">d/---</span>
 </nav>
 
-<main class="login-container">
-  <div class="login-card">
-    <div class="login-header">
-      <h2 id="formTitle">Welcome Back</h2>
-      <p id="formSubtitle">Good to see you again</p>
+<main class="wrap">
+  <div class="card">
+    <h1>Create Your Ditto ID</h1>
+    <p class="sub">Answer 3 quick questions so Ditto can match you with people who think like you.</p>
+
+    <div class="q-label">Question 1 of 3</div>
+    <h2>How do you recharge your energy?</h2>
+    <div class="options" data-dim="energy">
+      <button type="button" class="option" data-val="Social Spirit"><div class="option-title">Social Spirit</div><div class="option-desc">Being around people, sharing stories, and feeding off group energy.</div></button>
+      <button type="button" class="option" data-val="Quiet Soul"><div class="option-title">Quiet Soul</div><div class="option-desc">Solitude, deep one-on-one talks, and calm personal space.</div></button>
+      <button type="button" class="option" data-val="Balanced Flow"><div class="option-title">Balanced Flow</div><div class="option-desc">A healthy mix of social time and quiet reflection.</div></button>
     </div>
+  </div>
 
-    <form id="authForm">
-      <div class="form-group" id="nameGroup" style="display:none;">
-        <label for="name">Full Name</label>
-        <input type="text" id="name" placeholder="Enter your name" autocomplete="name">
-      </div>
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required minlength="6">
-      </div>
-      <div class="form-group" id="confirmGroup" style="display:none;">
-        <label for="confirmPassword">Confirm Password</label>
-        <input type="password" id="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password">
-      </div>
-      <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
-    </form>
-
-    <div class="divider">or</div>
-
-    <button type="button" class="google-btn" id="googleBtn" onclick="signInWithGoogle()">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#EA4335" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
-        <path fill="#4285F4" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-        <path fill="#34A853" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-      </svg>
-      Continue with Google
-    </button>
-
-    <div class="toggle-text">
-      <span id="toggleQuestion">Don't have an account?</span>
-      <button type="button" id="toggleLink" onclick="toggleMode()">Sign Up</button>
+  <div class="card">
+    <div class="q-label">Question 2 of 3</div>
+    <h2>How does your heart show up for others?</h2>
+    <div class="options" data-dim="heart">
+      <button type="button" class="option" data-val="Deep Feeler"><div class="option-title">Deep Feeler</div><div class="option-desc">Empathy first — you feel emotions deeply and value vulnerability.</div></button>
+      <button type="button" class="option" data-val="Practical Helper"><div class="option-title">Practical Helper</div><div class="option-desc">Action first — you show care by solving problems and showing up.</div></button>
+      <button type="button" class="option" data-val="Light Spirit"><div class="option-title">Light Spirit</div><div class="option-desc">Warmth and humor — you keep things hopeful, playful, and easy.</div></button>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="q-label">Question 3 of 3</div>
+    <h2>What is your core drive in life?</h2>
+    <div class="options" data-dim="drive">
+      <button type="button" class="option" data-val="Connector"><div class="option-title">Connector</div><div class="option-desc">Building genuine bonds and feeling deeply understood.</div></button>
+      <button type="button" class="option" data-val="Achiever"><div class="option-title">Achiever</div><div class="option-desc">Setting bold goals, growing constantly, and making progress.</div></button>
+      <button type="button" class="option" data-val="Explorer"><div class="option-title">Explorer</div><div class="option-desc">Curiosity, new experiences, ideas, and freedom.</div></button>
+      <button type="button" class="option" data-val="Grounded Seeker"><div class="option-title">Grounded Seeker</div><div class="option-desc">Inner peace, meaning, stability, and staying true to yourself.</div></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="q-label">Final Step</div>
+    <h2>Profile Details</h2>
+    <label for="displayName">Display Name</label>
+    <input id="displayName" type="text" placeholder="How should others see you?" maxlength="40" required>
+
+    <label for="bio">Short Bio (optional)</label>
+    <textarea id="bio" rows="2" placeholder="A thought that sums you up..." maxlength="160"></textarea>
+
+    <label for="conflictStyle">When conflict happens, I usually...</label>
+    <select id="conflictStyle">
+      <option value="Talk it out calmly">Talk it out calmly</option>
+      <option value="Take space first, then talk">Take space first, then talk</option>
+      <option value="Solve it practically">Solve it practically</option>
+      <option value="Keep the peace">Keep the peace</option>
+    </select>
+
+    <label>Choose an Avatar</label>
+    <div class="avatars" id="avatarPicker"></div>
+
+    <button type="button" class="btn-next" id="saveBtn" onclick="saveQuiz()">Save &amp; Enter Ditto Space</button>
   </div>
 </main>
 
-<div id="toast" class="toast" role="status"></div>
-
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
-    authDomain: "dittoweb.firebaseapp.com",
-    projectId: "dittoweb",
-    storageBucket: "dittoweb.firebasestorage.app",
-    messagingSenderId: "902164300349",
-    appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
-    measurementId: "G-JP34BSJ3RB"
-  };
+const app = initializeApp({
+  apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
+  authDomain: "dittoweb.firebaseapp.com",
+  projectId: "dittoweb",
+  storageBucket: "dittoweb.firebasestorage.app",
+  messagingSenderId: "902164300349",
+  appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
+  measurementId: "G-JP34BSJ3RB"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
 
-  const app = initializeApp(firebaseConfig);
-  getAnalytics(app);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
+const ENERGY_CODE = { 'Social Spirit':'S', 'Quiet Soul':'Q', 'Balanced Flow':'B' };
+const HEART_CODE  = { 'Deep Feeler':'D', 'Practical Helper':'P', 'Light Spirit':'L' };
+const DRIVE_CODE  = { 'Connector':'C', 'Achiever':'A', 'Explorer':'E', 'Grounded Seeker':'G' };
+const avatars = { '1':'🧠','2':'❤️','3':'👀','4':'💪','5':'👂','6':'👣','7':'🫶','8':'🤝','9':'👄','10':'✋' };
 
-  const $ = (id) => document.getElementById(id);
-  const submitBtn = $('submitBtn'), googleBtn = $('googleBtn');
-  const urlMode = new URLSearchParams(window.location.search).get('mode');
-  let isSignUp = urlMode === 'signup';
-  let creating = false;  // waits for the name to be saved before redirecting
-  let userActed = false; // true once the person signs in or up on this page
+const dittoid = { energy:'', heart:'', drive:'' };
+let selectedAvatar = '1';
+let currentUser = null;
 
-  function showToast(msg, type = '') {
-    const t = $('toast');
-    t.textContent = msg;
-    t.className = 'toast show ' + type;
-    setTimeout(() => t.classList.remove('show'), 3000);
-  }
+function updateLiveCode() {
+  const e = ENERGY_CODE[dittoid.energy] || '-';
+  const h = HEART_CODE[dittoid.heart] || '-';
+  const d = DRIVE_CODE[dittoid.drive] || '-';
+  $('liveCode').textContent = `d/${e}${h}${d}`;
+}
 
-  // Send a signed-in user to their profile or the quiz
-  async function goNext(user) {
-    let done = false;
-    try {
-      const snap = await getDoc(doc(db, 'users', user.uid));
-      done = snap.exists() && snap.data().profileComplete;
-    } catch (err) {
-      console.error('Auth check error:', err);
-    }
-    showToast(done ? 'Welcome back!' : 'Welcome! Complete your profile.', 'success');
-    setTimeout(() => { window.location.href = done ? 'profile.html' : 'quiz.html'; }, 1500);
-  }
-
-  onAuthStateChanged(auth, (user) => {
-    // Don't redirect an existing session away from the signup form
-    if (user && !creating && (urlMode !== 'signup' || userActed)) goNext(user);
+document.querySelectorAll('.options').forEach(group => {
+  const dim = group.dataset.dim;
+  group.querySelectorAll('.option').forEach(btn => {
+    btn.onclick = () => {
+      group.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      dittoid[dim] = btn.dataset.val;
+      updateLiveCode();
+    };
   });
+});
 
-  function applyMode() {
-    $('formTitle').textContent = isSignUp ? 'Create Account' : 'Welcome Back';
-    $('formSubtitle').textContent = isSignUp ? 'Join Ditto and find your people' : 'Good to see you again';
-    submitBtn.textContent = isSignUp ? 'Sign Up' : 'Sign In';
-    $('nameGroup').style.display = isSignUp ? 'block' : 'none';
-    $('confirmGroup').style.display = isSignUp ? 'block' : 'none';
-    $('toggleQuestion').textContent = isSignUp ? 'Already have an account?' : "Don't have an account?";
-    $('toggleLink').textContent = isSignUp ? 'Sign In' : 'Sign Up';
-    $('password').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
+const picker = $('avatarPicker');
+Object.entries(avatars).forEach(([k, emoji]) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'av-btn' + (k === selectedAvatar ? ' selected' : '');
+  b.textContent = emoji;
+  b.onclick = () => {
+    picker.querySelectorAll('.av-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+    selectedAvatar = k;
+  };
+  picker.appendChild(b);
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html?mode=signup&next=quiz.html'; return; }
+  currentUser = user;
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  if (snap.exists()) {
+    const d = snap.data();
+    if (d.displayName) $('displayName').value = d.displayName;
+    if (d.bio) $('bio').value = d.bio;
+  } else if (user.displayName) {
+    $('displayName').value = user.displayName;
   }
-  applyMode();
+});
 
-  window.toggleMode = async () => {
-    if (!isSignUp && auth.currentUser) {
-      await signOut(auth);
-      localStorage.clear();
-    }
-    isSignUp = !isSignUp;
-    applyMode();
-  };
+window.saveQuiz = async () => {
+  if (!currentUser) return;
+  if (!dittoid.energy || !dittoid.heart || !dittoid.drive) {
+    alert('Please answer all 3 personality questions first.');
+    return;
+  }
+  const displayName = $('displayName').value.trim();
+  if (!displayName) { alert('Please enter a display name.'); return; }
 
-  window.logoutUser = async () => {
-    try {
-      await signOut(auth);
-      localStorage.clear();
-      window.location.href = 'login.html';
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
-  };
-
-  const errors = {
-    'auth/invalid-credential': 'Invalid email or password.',
-    'auth/user-not-found': 'No account found with this email.',
-    'auth/wrong-password': 'Incorrect password.',
-    'auth/email-already-in-use': 'An account already exists with this email.',
-    'auth/invalid-email': 'Please enter a valid email address.',
-    'auth/weak-password': 'Password is too weak. Use at least 6 characters.',
-    'auth/popup-closed-by-user': 'Sign-in cancelled.',
-    'auth/popup-blocked': 'Popup was blocked. Please allow popups for this site.'
-  };
-
-  $('authForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = $('email').value.trim();
-    const password = $('password').value;
-    if (!email || !password) return showToast('Please fill in all required fields.', 'error');
-    if (isSignUp && password !== $('confirmPassword').value) return showToast('Passwords do not match.', 'error');
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = isSignUp ? 'Creating Account...' : 'Signing In...';
-    userActed = true;
-    try {
-      if (isSignUp) {
-        creating = true;
-        const { user } = await createUserWithEmailAndPassword(auth, email, password);
-        const name = $('name').value.trim();
-        if (name) await updateProfile(user, { displayName: name })
-          .catch((err) => console.error('Name not saved:', err));
-        goNext(user);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password); // redirect happens in onAuthStateChanged
-      }
-    } catch (error) {
-      showToast(errors[error.code] || error.message, 'error');
-    } finally {
-      creating = false;
-      submitBtn.disabled = false;
-      submitBtn.textContent = isSignUp ? 'Sign Up' : 'Sign In';
-    }
-  });
-
-  const isMobile = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
-
-  window.signInWithGoogle = async () => {
-    googleBtn.disabled = true;
-    userActed = true;
-    try {
-      if (isMobile()) await signInWithRedirect(auth, provider);
-      else await signInWithPopup(auth, provider);
-    } catch (error) {
-      showToast(errors[error.code] || error.message, 'error');
-      googleBtn.disabled = false;
-    }
-  };
-
-  // Mobile: the page reloads after Google, so continue from here
-  getRedirectResult(auth)
-    .then((result) => { if (result) goNext(result.user); })
-    .catch((error) => showToast('Sign-in error: ' + error.message, 'error'));
+  const dittoidCode = `d/${ENERGY_CODE[dittoid.energy]}${HEART_CODE[dittoid.heart]}${DRIVE_CODE[dittoid.drive]}`;
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving your Ditto ID...';
+  try {
+    await setDoc(doc(db, 'users', currentUser.uid), {
+      displayName,
+      bio: $('bio').value.trim(),
+      avatar: selectedAvatar,
+      conflictStyle: $('conflictStyle').value,
+      dittoid,
+      dittoidCode,
+      profileComplete: true,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    window.location.href = 'ditts.html';
+  } catch (err) {
+    alert('Error saving profile: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Save & Enter Ditto Space';
+  }
+};
 </script>
 </body>
 </html>
