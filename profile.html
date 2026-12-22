@@ -84,6 +84,22 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradien
     <div class="section-title">Current Mood</div>
     <div class="mood-tags" id="moodTags"></div>
   </div>
+  <div class="card">
+    <div class="section-title">Settings</div>
+    <div class="trait-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+      <label class="trait-label" for="editName">Display Name</label>
+      <input id="editName" type="text" maxlength="40" style="padding:10px 12px;border:var(--line);border-radius:12px;font:15px 'DM Sans',sans-serif;color:var(--ink);">
+    </div>
+    <div class="trait-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+      <label class="trait-label" for="editBio">Bio</label>
+      <textarea id="editBio" rows="2" maxlength="160" style="padding:10px 12px;border:var(--line);border-radius:12px;font:15px 'DM Sans',sans-serif;color:var(--ink);resize:vertical;"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button type="button" class="retry-btn" id="saveProfileBtn" onclick="saveProfile()" style="flex:1;">Save Changes</button>
+      <button type="button" class="retry-btn" onclick="location.href='quiz.html'" style="background:var(--sky);flex:1;">Retake Quiz</button>
+      <button type="button" class="retry-btn" onclick="logoutUser()" style="background:#ffb3d1;width:100%;">Logout</button>
+    </div>
+  </div>
 </main>
 
 <nav class="bottom-nav">
@@ -91,13 +107,12 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradien
   <a href="ditts.html" class="nav-item"><span class="icon">&#128172;</span>Ditts</a>
   <a href="dittos.html" class="nav-item"><span class="icon">&#129309;</span>Dittos</a>
   <a href="profile.html" class="nav-item active"><span class="icon">&#128100;</span>Profile</a>
-  <button type="button" class="nav-item" onclick="logoutUser()"><span class="icon">&#128682;</span>Logout</button>
 </nav>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, updateDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
@@ -146,6 +161,8 @@ onAuthStateChanged(auth, async (user) => {
     $('profileName').textContent = data.displayName || 'Ditto User';
     $('profileDittoid').textContent = data.dittoidCode || 'd/---';
     $('profileBio').textContent = data.bio || 'No bio yet';
+    $('editName').value = data.displayName || '';
+    $('editBio').value = data.bio || '';
     $('profileAvatar').innerHTML = avatars[data.avatar] || '&#129504;';
     $('traitEnergy').textContent = capitalize(data.dittoid?.energy);
     $('traitHeart').textContent = capitalize(data.dittoid?.heart);
@@ -171,6 +188,29 @@ onAuthStateChanged(auth, async (user) => {
     showError('Failed to load profile: ' + err.message);
   }
 });
+
+
+window.saveProfile = async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+  const displayName = $('editName').value.trim();
+  const bio = $('editBio').value.trim();
+  if (!displayName) return alert('Display name cannot be empty.');
+  const btn = $('saveProfileBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    await updateDoc(doc(db, 'users', user.uid), { displayName, bio });
+    $('profileName').textContent = displayName;
+    $('profileBio').textContent = bio || 'No bio yet';
+    btn.textContent = 'Saved!';
+    setTimeout(() => { btn.textContent = 'Save Changes'; btn.disabled = false; }, 1200);
+  } catch (err) {
+    alert('Failed to save profile: ' + err.message);
+    btn.textContent = 'Save Changes';
+    btn.disabled = false;
+  }
+};
 
 window.logoutUser = async () => {
   try {
