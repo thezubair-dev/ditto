@@ -1,338 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ditto | My Profile</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; overflow-x: hidden; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #050510; color: white; min-height: 100vh; min-height: 100dvh;
-      padding-bottom: 80px;
-    }
-
-    .bg {
-      position: fixed; inset: 0; z-index: -2;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.35), transparent 30%),
-        radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.25), transparent 30%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.2), transparent 30%);
-      filter: blur(80px); animation: bgMove 10s infinite alternate ease-in-out;
-    }
-    @keyframes bgMove { 100% { transform: scale(1.08); } }
-
-    .profile-header {
-      padding: 30px 6% 20px; text-align: center; position: relative;
-    }
-    .profile-avatar {
-      width: 100px; height: 100px; border-radius: 50%;
-      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
-      border: 2px solid rgba(139, 92, 246, 0.3);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 50px; margin: 0 auto 16px;
-      box-shadow: 0 0 40px rgba(139, 92, 246, 0.15);
-      animation: avatarPulse 3s ease-in-out infinite;
-    }
-    @keyframes avatarPulse {
-      0%, 100% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.15); }
-      50% { box-shadow: 0 0 60px rgba(139, 92, 246, 0.25); }
-    }
-    .profile-name {
-      font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .profile-dittoid {
-      font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      margin-bottom: 8px;
-    }
-    .profile-bio {
-      color: #94a3b8; font-size: 14px; max-width: 320px; margin: 0 auto 24px;
-      line-height: 1.5;
-    }
-
-    .stats-row {
-      display: flex; justify-content: center; gap: 16px; margin-bottom: 24px;
-    }
-    .stat-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-radius: 18px; padding: 16px 24px; text-align: center;
-      min-width: 90px; transition: all 0.3s ease;
-    }
-    .stat-card:hover {
-      border-color: rgba(139, 92, 246, 0.2);
-      transform: translateY(-2px);
-    }
-    .stat-value {
-      font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 800;
-      background: linear-gradient(90deg, #a855f7, #06b6d4);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      margin-bottom: 4px;
-    }
-    .stat-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
-
-    .section-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-radius: 20px; padding: 20px 24px;
-      margin: 0 6% 16px; max-width: 500px; margin-left: auto; margin-right: auto;
-    }
-    .section-title {
-      font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600;
-      color: #a78bfa; text-transform: uppercase; letter-spacing: 1px;
-      margin-bottom: 12px;
-    }
-    .trait-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-    .trait-row:last-child { border-bottom: none; }
-    .trait-label { font-size: 14px; color: #94a3b8; }
-    .trait-value { font-size: 14px; font-weight: 600; color: white; }
-    .trait-value.energy { color: #a78bfa; }
-    .trait-value.heart { color: #06b6d4; }
-    .trait-value.drive { color: #10b981; }
-
-    .mood-tags {
-      display: flex; flex-wrap: wrap; gap: 8px;
-    }
-    .mood-tag {
-      padding: 6px 14px; border-radius: 20px;
-      background: rgba(139, 92, 246, 0.1);
-      border: 1px solid rgba(139, 92, 246, 0.2);
-      font-size: 13px; color: #c4b5fd;
-    }
-
-    .loading {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 60vh; color: #64748b; font-size: 15px; gap: 16px;
-    }
-    .loading .spinner {
-      width: 40px; height: 40px; border: 3px solid rgba(139,92,246,0.2);
-      border-top-color: #8b5cf6; border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      height: 64px; background: rgba(5, 5, 16, 0.85);
-      backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      display: flex; justify-content: space-around; align-items: center;
-      z-index: 1000; padding: 0 10px;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 3px; color: #64748b; text-decoration: none;
-      font-size: 11px; font-weight: 500; transition: all 0.3s ease;
-      cursor: pointer; padding: 6px 16px; border-radius: 12px;
-    }
-    .nav-item .icon { font-size: 20px; }
-    .nav-item:hover, .nav-item.active { color: #a78bfa; }
-    .nav-item.active { background: rgba(139, 92, 246, 0.08); }
-
-    .toast {
-      position: fixed; bottom: 80px; left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(139, 92, 246, 0.95); backdrop-filter: blur(20px);
-      color: white; padding: 14px 28px; border-radius: 16px;
-      font-size: 14px; font-weight: 500; z-index: 1000;
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: 'Inter', sans-serif; pointer-events: none;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .toast.error { background: rgba(239, 68, 68, 0.95); }
-
-    .error-state {
-      text-align: center; padding: 60px 20px; color: #f87171;
-    }
-    .error-state h3 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin-bottom: 8px; }
-    .error-state p { font-size: 14px; color: #94a3b8; }
-    .retry-btn {
-      margin-top: 16px; padding: 10px 24px; border-radius: 30px;
-      background: rgba(139, 92, 246, 0.2); color: #a78bfa;
-      border: 1px solid rgba(139, 92, 246, 0.3); cursor: pointer;
-      font-size: 14px; font-family: 'Inter', sans-serif;
-    }
-
-    @media(max-width: 480px) {
-      .profile-avatar { width: 80px; height: 80px; font-size: 40px; }
-      .profile-name { font-size: 20px; }
-      .stat-card { padding: 12px 18px; min-width: 80px; }
-      .stat-value { font-size: 22px; }
-    }
-  </style>
-
-<base target="_blank">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ditto | My Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ece8ff;--ink:#1b1242;--soft:#453b6e;--violet:#6b3df5;--pink:#ff5fa2;--lime:#c8f560;--sky:#8fe3ff;--sun:#ffe066;--head:'Bricolage Grotesque',sans-serif;--line:2px solid var(--ink)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(rgba(27,18,66,.16) 1.2px,transparent 1.5px) 0 0/24px 24px var(--paper);min-height:100vh;padding-bottom:100px}
+.profile-name,.profile-dittoid,.stat-value,.section-title,h3{font-family:var(--head);font-weight:800}
+.wrap{max-width:560px;margin:auto;padding:28px 20px 0}
+.card{background:#fff;border:var(--line);border-radius:22px;padding:24px 20px;margin-bottom:26px;box-shadow:8px 8px 0 var(--ink)}
+.profile-header{text-align:center;background:var(--sun);border-radius:6px 6px 32px 6px}
+.profile-avatar{width:100px;height:100px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:48px;background:#fff;border:var(--line);border-radius:50%}
+.profile-name{font-size:30px;line-height:1.15;overflow-wrap:anywhere}
+.profile-dittoid{color:var(--violet);font-size:18px}
+.profile-bio{color:var(--soft);line-height:1.55;margin-top:8px;overflow-wrap:anywhere}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+.stat-card{text-align:center;padding:14px 6px;background:var(--lime);border:var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.stat-card:nth-child(2){background:var(--sky)}
+.stat-card:nth-child(3){background:#ffb3d1}
+.stat-value{font-size:30px}
+.stat-label{font-size:13px;font-weight:700}
+.section-title{font-size:21px;margin-bottom:10px}
+.trait-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:2px dashed rgba(27,18,66,.18)}
+.trait-row:last-child{border:0}
+.trait-label{color:var(--soft)}
+.trait-value{font-weight:700;text-align:right}
+.mood-tags{display:flex;flex-wrap:wrap;gap:10px}
+.mood-tag{padding:6px 14px;border:var(--line);border-radius:20px;background:var(--lime);font-size:14px;font-weight:700}
+.mood-tag:nth-child(3n+2){background:var(--sky)}
+.mood-tag:nth-child(3n){background:#ffb3d1}
+.loading,.error-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;padding:20px;text-align:center}
+.spinner{width:42px;height:42px;border:4px solid #fff;border-top-color:var(--violet);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.retry-btn{font:800 16px var(--head);color:var(--ink);background:var(--lime);border:var(--line);border-radius:14px;padding:12px 26px;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.retry-btn:hover{background:var(--sun)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:var(--line)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font:700 12px 'DM Sans',sans-serif;color:var(--ink);text-decoration:none;background:none;border:2px solid transparent;border-radius:12px;padding:5px 10px;cursor:pointer}
+.nav-item .icon{font-size:20px}
+.nav-item.active,.nav-item:hover{background:var(--lime);border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
 
-  <div id="loadingState" class="loading">
-    <div class="spinner"></div>
-    <div>Loading your profile...</div>
+<div id="loadingState" class="loading">
+  <div class="spinner"></div>
+  <div>Loading your profile...</div>
+</div>
+
+<div id="errorState" class="error-state" style="display:none;">
+  <h3>Something went wrong</h3>
+  <p id="errorText">Could not load your profile.</p>
+  <button class="retry-btn" onclick="location.reload()">Try Again</button>
+</div>
+
+<main id="profileContent" class="wrap" style="display:none;">
+  <div class="card profile-header">
+    <div class="profile-avatar" id="profileAvatar">&#129504;</div>
+    <div class="profile-name" id="profileName">User</div>
+    <div class="profile-dittoid" id="profileDittoid">d/---</div>
+    <div class="profile-bio" id="profileBio">...</div>
   </div>
 
-  <div id="errorState" class="error-state" style="display:none;">
-    <h3>Something went wrong</h3>
-    <p id="errorText">Could not load your profile.</p>
-    <button class="retry-btn" onclick="location.reload()">Try Again</button>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-value" id="statDittos">0</div><div class="stat-label">Ditts</div></div>
+    <div class="stat-card"><div class="stat-value" id="statDittosMatches">0</div><div class="stat-label">Dittos</div></div>
+    <div class="stat-card"><div class="stat-value" id="statMatches">0</div><div class="stat-label">Matches</div></div>
   </div>
 
-  <div id="profileContent" style="display:none;">
-    <div class="profile-header">
-      <div class="profile-avatar" id="profileAvatar">&#129504;</div>
-      <div class="profile-name" id="profileName">User</div>
-      <div class="profile-dittoid" id="profileDittoid">d/---</div>
-      <div class="profile-bio" id="profileBio">...</div>
-
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-value" id="statDittos">0</div>
-          <div class="stat-label">Ditts</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="statDittosMatches">0</div>
-          <div class="stat-label">Dittos</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="statMatches">0</div>
-          <div class="stat-label">Matches</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Your Personality</div>
-      <div class="trait-row"><span class="trait-label">Energy Style</span><span class="trait-value energy" id="traitEnergy">-</span></div>
-      <div class="trait-row"><span class="trait-label">Heart Style</span><span class="trait-value heart" id="traitHeart">-</span></div>
-      <div class="trait-row"><span class="trait-label">Core Drive</span><span class="trait-value drive" id="traitDrive">-</span></div>
-      <div class="trait-row"><span class="trait-label">Conflict Style</span><span class="trait-value" id="traitConflict">-</span></div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-title">Current Mood</div>
-      <div class="mood-tags" id="moodTags"></div>
-    </div>
+  <div class="card">
+    <div class="section-title">Your Personality</div>
+    <div class="trait-row"><span class="trait-label">Energy Style</span><span class="trait-value" id="traitEnergy">-</span></div>
+    <div class="trait-row"><span class="trait-label">Heart Style</span><span class="trait-value" id="traitHeart">-</span></div>
+    <div class="trait-row"><span class="trait-label">Core Drive</span><span class="trait-value" id="traitDrive">-</span></div>
+    <div class="trait-row"><span class="trait-label">Conflict Style</span><span class="trait-value" id="traitConflict">-</span></div>
   </div>
 
-  <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
-    <a href="ditts.html" class="nav-item"><span class="icon">&#128172;</span>Ditts</a>
-    <a href="dittos.html" class="nav-item"><span class="icon">&#129309;</span>Dittos</a>
-    <a href="profile.html" class="nav-item active"><span class="icon">&#128100;</span>Profile</a>
-    <a class="nav-item" onclick="logoutUser()" style="cursor:pointer;"><span class="icon">&#128682;</span>Logout</a>
-  </nav>
+  <div class="card">
+    <div class="section-title">Current Mood</div>
+    <div class="mood-tags" id="moodTags"></div>
+  </div>
+</main>
 
-  <div id="toast" class="toast"></div>
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
+  <a href="ditts.html" class="nav-item"><span class="icon">&#128172;</span>Ditts</a>
+  <a href="dittos.html" class="nav-item"><span class="icon">&#129309;</span>Dittos</a>
+  <a href="profile.html" class="nav-item active"><span class="icon">&#128100;</span>Profile</a>
+  <button type="button" class="nav-item" onclick="logoutUser()"><span class="icon">&#128682;</span>Logout</button>
+</nav>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
-      authDomain: "dittoweb.firebaseapp.com",
-      projectId: "dittoweb",
-      storageBucket: "dittoweb.firebasestorage.app",
-      messagingSenderId: "902164300349",
-      appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
-      measurementId: "G-JP34BSJ3RB"
-    };
+const app = initializeApp({
+  apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
+  authDomain: "dittoweb.firebaseapp.com",
+  projectId: "dittoweb",
+  storageBucket: "dittoweb.firebasestorage.app",
+  messagingSenderId: "902164300349",
+  appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
+  measurementId: "G-JP34BSJ3RB"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const avatars = { '1':'&#129504;','2':'&#10084;&#65039;','3':'&#128064;','4':'&#128170;','5':'&#128066;','6':'&#128099;','7':'&#129782;','8':'&#129309;','9':'&#128068;','10':'&#9995;' };
+const capitalize = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : '-';
 
-    const avatars = { '1': '&#129504;', '2': '&#10084;&#65039;', '3': '&#128064;', '4': '&#128170;', '5': '&#128066;', '6': '&#128099;', '7': '&#129782;', '8': '&#129309;', '9': '&#128068;', '10': '&#9995;' };
+function showError(msg) {
+  $('loadingState').style.display = 'none';
+  $('errorState').style.display = 'flex';
+  $('errorText').textContent = msg;
+}
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = 'login.html';
-        return;
-      }
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!snap.exists() || !snap.data().profileComplete) { window.location.href = 'quiz.html'; return; }
+    const data = snap.data();
 
-      try {
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (!userDoc.exists()) {
-          showError('Profile not found. Please complete the quiz first.');
-          setTimeout(() => window.location.href = 'quiz.html', 2000);
-          return;
-        }
-
-        const data = userDoc.data();
-        if (!data.profileComplete) {
-          window.location.href = 'quiz.html';
-          return;
-        }
-
-        // Count real matches
-        let matchCount = 0;
-        try {
-          const q1 = query(collection(db, 'matches'), where('user1', '==', user.uid));
-          const q2 = query(collection(db, 'matches'), where('user2', '==', user.uid));
-          const [s1, s2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-          matchCount = s1.size + s2.size;
-        } catch(e) { console.log("Match count error:", e); }
-
-        document.getElementById('loadingState').style.display = 'none';
-        document.getElementById('profileContent').style.display = 'block';
-
-        document.getElementById('profileName').textContent = data.displayName || 'Ditto User';
-        document.getElementById('profileDittoid').textContent = data.dittoidCode || 'd/---';
-        document.getElementById('profileBio').textContent = data.bio || 'No bio yet';
-        document.getElementById('profileAvatar').innerHTML = avatars[data.avatar] || '&#129504;';
-
-        document.getElementById('traitEnergy').textContent = capitalize(data.dittoid?.energy || '-');
-        document.getElementById('traitHeart').textContent = capitalize(data.dittoid?.heart || '-');
-        document.getElementById('traitDrive').textContent = capitalize(data.dittoid?.drive || '-');
-        document.getElementById('traitConflict').textContent = data.conflictStyle || '-';
-
-        const moodContainer = document.getElementById('moodTags');
-        if (data.moodTags && data.moodTags.length > 0) {
-          moodContainer.innerHTML = data.moodTags.map(m => `<span class="mood-tag">${m}</span>`).join('');
-        } else {
-          moodContainer.innerHTML = '<span style="color:#64748b;font-size:13px;">No mood selected</span>';
-        }
-
-        document.getElementById('statDittos').textContent = data.dittsCount || 0;
-        document.getElementById('statDittosMatches').textContent = data.dittosCount || 0;
-        document.getElementById('statMatches').textContent = matchCount;
-
-      } catch (err) {
-        console.error("Profile load error:", err);
-        showError('Failed to load profile: ' + err.message);
-      }
-    });
-
-    function showError(msg) {
-      document.getElementById('loadingState').style.display = 'none';
-      document.getElementById('errorState').style.display = 'block';
-      document.getElementById('errorText').textContent = msg;
+    // Count each matched person once
+    let matchCount = 0;
+    try {
+      const snaps = await Promise.all(['user1', 'user2'].map(f =>
+        getDocs(query(collection(db, 'matches'), where(f, '==', user.uid)))));
+      const people = new Set();
+      snaps.forEach(s => s.forEach(d => {
+        const m = d.data();
+        people.add(m.user1 === user.uid ? m.user2 : m.user1);
+      }));
+      matchCount = people.size;
+    } catch (e) {
+      console.log('Match count error:', e);
     }
 
-    function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '-'; }
-  
+    $('profileName').textContent = data.displayName || 'Ditto User';
+    $('profileDittoid').textContent = data.dittoidCode || 'd/---';
+    $('profileBio').textContent = data.bio || 'No bio yet';
+    $('profileAvatar').innerHTML = avatars[data.avatar] || '&#129504;';
+    $('traitEnergy').textContent = capitalize(data.dittoid?.energy);
+    $('traitHeart').textContent = capitalize(data.dittoid?.heart);
+    $('traitDrive').textContent = capitalize(data.dittoid?.drive);
+    $('traitConflict').textContent = data.conflictStyle || '-';
 
-    window.logoutUser = async function() {
-      try {
-        await signOut(auth);
-        localStorage.clear();
-        window.location.href = 'login.html';
-      } catch (err) {
-        console.error('Logout error:', err);
-      }
-    };</script>
+    // Build tags as text so saved values can't run as code
+    const moods = data.moodTags?.length ? data.moodTags : ['No mood selected'];
+    $('moodTags').replaceChildren(...moods.map(m => {
+      const tag = document.createElement('span');
+      tag.className = 'mood-tag';
+      tag.textContent = m;
+      return tag;
+    }));
+
+    $('statDittos').textContent = data.dittsCount || 0;
+    $('statDittosMatches').textContent = data.dittosCount || 0;
+    $('statMatches').textContent = matchCount;
+    $('loadingState').style.display = 'none';
+    $('profileContent').style.display = 'block';
+  } catch (err) {
+    console.error('Profile load error:', err);
+    showError('Failed to load profile: ' + err.message);
+  }
+});
+
+window.logoutUser = async () => {
+  try {
+    await signOut(auth);
+    localStorage.clear();
+    window.location.href = 'login.html';
+  } catch (err) {
+    console.error('Logout error:', err);
+  }
+};
+</script>
 </body>
 </html>
