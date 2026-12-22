@@ -153,7 +153,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
       console.error('Auth check error:', err);
     }
     showToast(done ? 'Welcome back!' : 'Welcome! Complete your profile.', 'success');
-    setTimeout(() => { window.location.href = done ? 'profile.html' : 'quiz.html'; }, 1500);
+    setTimeout(() => { window.location.href = done ? 'dittos.html' : 'quiz.html'; }, 1500);
   }
 
   onAuthStateChanged(auth, (user) => {
@@ -239,8 +239,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
     googleBtn.disabled = true;
     userActed = true;
     try {
-      if (isMobile()) await signInWithRedirect(auth, provider);
-      else await signInWithPopup(auth, provider);
+      // Popup on every device: redirect can lose the session if the site isn't on authDomain
+      await signInWithPopup(auth, provider);
     } catch (error) {
       showToast(errors[error.code] || error.message, 'error');
       googleBtn.disabled = false;
