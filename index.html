@@ -73,8 +73,24 @@ footer{text-align:center;padding:30px 6%;border-top:2px solid var(--ink);color:v
 
 @media(max-width:480px){.logo{font-size:20px}.btn.small{font-size:12px;padding:8px 11px}}
 @media(prefers-reduced-motion:reduce){.track{animation:none}.slider{overflow-x:auto}}
+
+/* Phones */
+@media(max-width:600px){
+  nav{padding:10px 16px}
+  .nav-links{gap:8px}
+  .hero{padding:36px 20px 56px}
+  .minds.big{margin-bottom:24px}
+  .minds.big i{width:30px;height:44px}
+  h1{font-size:clamp(32px,10.5vw,48px);line-height:1.18;letter-spacing:-.02em;text-wrap:balance}
+  h1 span{display:block;margin-top:4px;text-decoration-thickness:3px;text-underline-offset:7px}
+  .hero p{font-size:16px;margin:26px 0}
+  .btn.violet,.cta .btn{width:100%;max-width:320px;padding:15px 20px}
+  .wall{transform:none;width:100%;margin-left:0;padding:44px 0 34px}
+  .why{padding:56px 20px}
+  .grid{grid-template-columns:1fr}
+  .cta{padding:0 20px 56px}
+}
 </style>
-<base target="_blank">
 </head>
 <body>
 
@@ -90,7 +106,7 @@ footer{text-align:center;padding:30px 6%;border-top:2px solid var(--ink);color:v
   <div class="minds big"><i></i><i></i></div>
   <h1>Ever felt the world doesn't <span>understand you?</span></h1>
   <p>Welcome to Ditto. Connect with like minded people, and never get judged.</p>
-  <button class="btn violet" onclick="location.href='login.html?mode=signup'">Find My Ditto</button>
+  <button class="btn violet" onclick="location.href='dittos.html'">Enter Ditto Space</button>
 </main>
 
 <section class="wall">
@@ -116,7 +132,7 @@ footer{text-align:center;padding:30px 6%;border-top:2px solid var(--ink);color:v
 </section>
 
 <section class="cta">
-  <button class="btn pink" onclick="location.href='login.html?mode=signup'">I Need My Ditto ✨</button>
+  <button class="btn pink" onclick="location.href='dittos.html'">Enter Ditto Space</button>
 </section>
 
 <footer>
