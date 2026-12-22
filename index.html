@@ -608,6 +608,11 @@
       }
 
       nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
         min-height: 64px;
         height: auto;
         padding: 12px 5%;
@@ -615,6 +620,13 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        background: rgba(5, 5, 16, 0.88);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      /* Keep the first section below the fixed navbar. */
+      body {
+        padding-top: 64px;
       }
 
       .logo {
