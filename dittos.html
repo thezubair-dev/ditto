@@ -236,7 +236,8 @@ window.findDitto = async () => {
     currentMatch = top[Math.floor(Math.random() * top.length)];
     showMatchCard(currentMatch);
 
-    await setDoc(doc(db, 'matches', `${currentUser.uid}_${currentMatch.uid}`), {
+    const matchDocId = [currentUser.uid, currentMatch.uid].sort().join('_');
+    await setDoc(doc(db, 'matches', matchDocId), {
       user1: currentUser.uid, user2: currentMatch.uid, tier: currentMatch.tier, createdAt: serverTimestamp()
     });
     dailyUsed++;
