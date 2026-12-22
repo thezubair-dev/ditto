@@ -1,1170 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ditto | Where Minds Meet Before Appearances</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    html, body {
-      width: 100%;
-      overflow-x: hidden;
-    }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #050510;
-      color: white;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ===== BACKGROUND ===== */
-    .bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.35), transparent 30%),
-        radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.25), transparent 30%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.2), transparent 30%);
-      filter: blur(80px);
-      animation: bgMove 10s infinite alternate ease-in-out;
-    }
-    @keyframes bgMove { 100% { transform: scale(1.08); } }
-
-    .light {
-      position: fixed;
-      width: 280px;
-      height: 280px;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
-      border-radius: 50%;
-      filter: blur(50px);
-      pointer-events: none;
-      z-index: -1;
-      will-change: transform;
-    }
-
-    /* ===== NAVBAR ===== */
-    nav {
-      height: 70px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 6%;
-      background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .logo svg {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-    }
-    .logo-text {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 26px;
-      font-weight: 700;
-      background: linear-gradient(90deg, #a855f7, #06b6d4, #10b981);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 10px;
-    }
-    .nav-links button {
-      padding: 10px 22px;
-      border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.03);
-      color: white;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      font-size: 14px;
-      font-family: 'Inter', sans-serif;
-      font-weight: 500;
-    }
-    .nav-links button:hover {
-      background: #10b981;
-      border-color: transparent;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
-      transform: translateY(-3px);
-    }
-
-    /* ===== HERO ===== */
-    .hero-section {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      text-align: center;
-      padding: 50px 6% 80px;
-    }
-    h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(32px, 5.5vw, 58px);
-      font-weight: 800;
-      max-width: 800px;
-      line-height: 1.1;
-      letter-spacing: -1.5px;
-      margin-bottom: 18px;
-    }
-    h1 span {
-      background: linear-gradient(90deg, #06b6d4, #8b5cf6, #10b981);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-subtitle {
-      font-size: clamp(15px, 2vw, 18px);
-      color: #94a3b8;
-      max-width: 520px;
-      line-height: 1.6;
-      margin-bottom: 35px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 16px 40px;
-      border-radius: 40px;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-      color: white;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 16px;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      cursor: pointer;
-      border: none;
-      font-family: 'Inter', sans-serif;
-    }
-    .btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
-    }
-
-    /* ===== DITTO LOGO ===== */
-    .ditto-logo-nav {
-      width: 38px;
-      height: 38px;
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .mind-nav {
-      width: 13px;
-      height: 18px;
-      position: absolute;
-      top: 8px;
-      border-radius: 60% 60% 35% 60%;
-    }
-    .left-nav {
-      left: 4px;
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      transform: rotate(-35deg);
-    }
-    .right-nav {
-      right: 4px;
-      background: linear-gradient(135deg, #06b6d4, #10b981);
-      transform: rotate(145deg);
-    }
-
-    .ditto-logo-hero {
-      width: 120px;
-      height: 120px;
-      position: relative;
-      margin: 0 auto 30px;
-      cursor: pointer;
-    }
-    .mind-hero {
-      width: 38px;
-      height: 56px;
-      position: absolute;
-      top: 28px;
-      border-radius: 60% 60% 35% 60%;
-      transition: 0.6s cubic-bezier(.2,1,.3,1);
-    }
-    .left-hero {
-      left: 24px;
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      transform: rotate(-35deg);
-    }
-    .right-hero {
-      right: 24px;
-      background: linear-gradient(135deg, #06b6d4, #10b981);
-      transform: rotate(145deg);
-    }
-    .ditto-logo-hero:hover .left-hero {
-      transform: translateX(18px) rotate(-35deg);
-      background: white;
-      box-shadow: 0 0 25px rgba(255,255,255,0.8);
-    }
-    .ditto-logo-hero:hover .right-hero {
-      transform: translateX(-18px) rotate(145deg);
-      background: white;
-      box-shadow: 0 0 25px rgba(255,255,255,0.8);
-    }
-
-    /* ============================================ */
-    /* ===== FLOATING THOUGHTS — CLEAN MARQUEE ===== */
-    /* ============================================ */
-    .thought-marquee {
-      padding: 60px 0 80px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Soft ambient glow behind the marquee area */
-    .thought-marquee::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 80%;
-      height: 70%;
-      background: radial-gradient(ellipse, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .marquee-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(28px, 5vw, 52px);
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 12px;
-      letter-spacing: -1px;
-      line-height: 1.1;
-      position: relative;
-      z-index: 1;
-    }
-    .marquee-title span {
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .marquee-sub {
-      text-align: center;
-      color: #64748b;
-      font-size: clamp(14px, 2vw, 16px);
-      margin-bottom: 50px;
-      letter-spacing: 0.5px;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* ============================================ */
-    /* FIX 1: Shadow Clipping — padded container    */
-    /* ============================================ */
-    .slider {
-      overflow: hidden;
-      position: relative;
-      padding: 30px 0;      /* breathing room for shadows */
-      margin-top: -20px;   /* pull content back visually */
-      margin-bottom: -4px;
-      z-index: 1;
-    }
-    .slider:last-child {
-      margin-bottom: 0;
-    }
-
-    /* ============================================ */
-    /* FIX 2: Transparent fade — rgba, not hex      */
-    /* ============================================ */
-    .slider::before,
-    .slider::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      height: 100%;
-      width: 200px;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .slider::before {
-      left: 0;
-      background: linear-gradient(90deg, rgba(5,5,16,1) 0%, rgba(5,5,16,0) 100%);
-    }
-    .slider::after {
-      right: 0;
-      background: linear-gradient(-90deg, rgba(5,5,16,1) 0%, rgba(5,5,16,0) 100%);
-    }
-
-    /* Moving track */
-    .track {
-      display: flex;
-      gap: 25px;
-      width: max-content;
-    }
-
-    .leftMove {
-      animation: moveLeft 45s linear infinite;
-    }
-    .rightMove {
-      animation: moveRight 45s linear infinite;
-    }
-
-    .track:hover {
-      animation-play-state: paused;
-    }
-
-    /* ============================================ */
-    /* FIX 3: Soft alpha shadow — no pure black     */
-    /* ============================================ */
-    .card {
-      width: 330px;
-      padding: 25px;
-      border-radius: 25px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      flex-shrink: 0;
-      box-shadow: 
-        0 8px 32px rgba(0, 0, 0, 0.25),
-        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-        0 0 60px rgba(139, 92, 246, 0.05);
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .card:hover {
-      transform: translateY(-6px) scale(1.02);
-      border-color: rgba(139, 92, 246, 0.25);
-      box-shadow: 
-        0 20px 50px rgba(0, 0, 0, 0.15),
-        0 0 0 1px rgba(139, 92, 246, 0.15) inset,
-        0 0 80px rgba(139, 92, 246, 0.1);
-    }
-
-    .user {
-      font-size: 20px;
-      font-weight: bold;
-      margin-bottom: 15px;
-      color: white;
-    }
-    .text {
-      line-height: 1.5;
-      color: #e5e7eb;
-      font-size: 14px;
-    }
-    .trans {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #94a3b8;
-      font-style: italic;
-      border-left: 2px solid rgba(139, 92, 246, 0.3);
-      padding-left: 10px;
-    }
-    .match {
-      margin-top: 20px;
-      font-weight: bold;
-      font-size: 12px;
-    }
-    .match-green { color: #10b981; }
-    .match-yellow { color: #fbbf24; }
-
-    @keyframes moveLeft {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @keyframes moveRight {
-      from { transform: translateX(-50%); }
-      to { transform: translateX(0); }
-    }
-
-    /* ===== WHY DITTO ===== */
-    .why-ditto {
-      padding: 60px 6% 80px;
-      text-align: center;
-    }
-    .why-ditto h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(26px, 4vw, 40px);
-      font-weight: 700;
-      margin-bottom: 30px;
-      background: linear-gradient(90deg, #fff, #94a3b8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .why-ditto .quote {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(20px, 3vw, 30px);
-      font-weight: 700;
-      line-height: 1.4;
-      margin-bottom: 50px;
-      max-width: 650px;
-      margin-left: auto;
-      margin-right: auto;
-      background: linear-gradient(135deg, #fff 0%, #a78bfa 50%, #06b6d4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      max-width: 640px;
-      margin: 0 auto;
-      text-align: left;
-    }
-    .compare-card {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      padding: 28px;
-      border-radius: 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    }
-    .compare-card .icon { font-size: 22px; margin-bottom: 14px; }
-    .compare-card .label {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .label-red { color: #f87171; }
-    .label-green { color: #34d399; }
-    .compare-card ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-    .compare-card li {
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 2;
-      padding-left: 16px;
-      position: relative;
-    }
-    .compare-card li span {
-      position: absolute;
-      left: 0;
-    }
-    .dot-red { color: #f87171; }
-    .dot-green { color: #34d399; }
-
-    /* ===== FINAL CTA ===== */
-    .final-cta {
-      text-align: center;
-      padding: 40px 6% 80px;
-      position: relative;
-      z-index: 1;
-    }
-    .btn-large {
-      font-size: 18px;
-      padding: 18px 48px;
-    }
-
-    /* ===== FOOTER ===== */
-    footer {
-      border-top: 1px solid rgba(255,255,255,0.05);
-      padding: 30px 6%;
-      text-align: center;
-      color: #475569;
-      font-size: 13px;
-    }
-    footer .footer-logo {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 22px;
-      font-weight: 700;
-      background: linear-gradient(90deg, #a855f7, #06b6d4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      display: inline-block;
-      margin-bottom: 12px;
-    }
-    footer p { color: #94a3b8; font-size: 14px; line-height: 1.6; }
-    footer .copy { margin-top: 20px; color: #475569; font-size: 12px; }
-
-    /* ===== TOAST ===== */
-    .toast {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(139, 92, 246, 0.95);
-      backdrop-filter: blur(20px);
-      color: white;
-      padding: 14px 28px;
-      border-radius: 16px;
-      font-size: 14px;
-      font-weight: 500;
-      z-index: 1000;
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: 'Inter', sans-serif;
-      pointer-events: none;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-
-    /* ===== RESPONSIVE ===== */
-    @media(max-width: 768px) {
-      nav {
-        height: auto;
-        padding: 14px 5%;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .nav-links {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-      }
-      .nav-links button {
-        width: 100%;
-        padding: 10px;
-        font-size: 13px;
-        text-align: center;
-      }
-      .hero-section {
-        padding: 30px 5% 50px;
-      }
-      .btn {
-        width: 100%;
-        max-width: 300px;
-      }
-      .light { display: none; }
-      .bg { filter: blur(50px); }
-      .compare-grid {
-        grid-template-columns: 1fr;
-      }
-      .slider::before,
-      .slider::after {
-        width: 80px;
-      }
-      .card {
-        width: 280px;
-        padding: 20px;
-      }
-    }
-
-    @media(max-width: 768px) {
-      .ditto-logo-hero {
-        width: 90px;
-        height: 90px;
-        margin-bottom: 20px;
-      }
-      .mind-hero {
-        width: 28px;
-        height: 42px;
-        top: 20px;
-      }
-      .left-hero { left: 14px; }
-      .right-hero { right: 14px; }
-      .ditto-logo-nav {
-        width: 32px;
-        height: 32px;
-      }
-      .mind-nav {
-        width: 11px;
-        height: 15px;
-        top: 7px;
-      }
-      .left-nav { left: 3px; }
-      .right-nav { right: 3px; }
-    }
-    @media(max-width: 480px) {
-      h1 {
-        font-size: 28px;
-        letter-spacing: -0.5px;
-      }
-      .hero-subtitle {
-        font-size: 14px;
-      }
-    }
-  
-
-    /* ===== MOBILE CLEANUP OVERRIDES =====
-       Desktop styles remain unchanged; these rules only refine small screens. */
-    @media (max-width: 768px) {
-      html, body {
-        overflow-x: clip;
-      }
-
-      nav {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        min-height: 64px;
-        height: auto;
-        padding: 12px 5%;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        background: rgba(5, 5, 16, 0.88);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      }
-
-      /* Keep the first section below the fixed navbar. */
-      body {
-        padding-top: 64px;
-      }
-
-      .logo {
-        gap: 7px;
-        min-width: 0;
-      }
-
-      .logo-text {
-        font-size: 22px;
-      }
-
-      .ditto-logo-nav {
-        width: 30px;
-        height: 30px;
-      }
-
-      .nav-links {
-        width: auto;
-        display: flex;
-        flex: 0 0 auto;
-        gap: 7px;
-      }
-
-      .nav-links button {
-        width: auto;
-        min-width: 72px;
-        padding: 9px 13px;
-        font-size: 12px;
-        white-space: nowrap;
-      }
-
-      .hero-section {
-        min-height: auto;
-        padding: 48px 7% 58px;
-      }
-
-      .ditto-logo-hero {
-        margin-bottom: 22px;
-      }
-
-      h1 {
-        max-width: 560px;
-        font-size: clamp(32px, 7.5vw, 44px);
-        line-height: 1.13;
-        letter-spacing: -1px;
-        margin-bottom: 15px;
-        text-wrap: balance;
-      }
-
-      .hero-subtitle {
-        max-width: 440px;
-        font-size: 15px;
-        line-height: 1.65;
-        margin-bottom: 25px;
-      }
-
-      .btn {
-        width: auto;
-        min-width: 190px;
-        max-width: 100%;
-        padding: 14px 25px;
-        font-size: 15px;
-      }
-
-      .thought-marquee {
-        padding: 42px 0 48px;
-      }
-
-      .marquee-title {
-        padding: 0 6%;
-        font-size: clamp(27px, 6.5vw, 38px);
-        text-wrap: balance;
-      }
-
-      .marquee-sub {
-        padding: 0 7%;
-        margin-bottom: 25px;
-        font-size: 13px;
-        line-height: 1.5;
-      }
-
-      .slider {
-        padding: 18px 0 24px;
-        margin-top: 0;
-      }
-
-      .slider::before,
-      .slider::after {
-        width: 28px;
-      }
-
-      .track {
-        gap: 14px;
-      }
-
-      .card {
-        width: min(78vw, 310px);
-        padding: 19px;
-        border-radius: 19px;
-      }
-
-      .user {
-        font-size: 17px;
-        margin-bottom: 11px;
-      }
-
-      .text {
-        font-size: 13px;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-      }
-
-      .trans {
-        font-size: 11px;
-        line-height: 1.5;
-      }
-
-      .match {
-        margin-top: 15px;
-        font-size: 11px;
-      }
-
-      .why-ditto {
-        padding: 45px 7% 55px;
-      }
-
-      .why-ditto h2 {
-        font-size: clamp(27px, 6vw, 36px);
-        line-height: 1.15;
-        margin-bottom: 20px;
-      }
-
-      .why-ditto .quote {
-        max-width: 520px;
-        font-size: clamp(19px, 4.8vw, 25px);
-        line-height: 1.45;
-        margin-bottom: 28px;
-      }
-
-      .compare-grid {
-        width: 100%;
-        max-width: 460px;
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      .compare-card {
-        padding: 21px;
-        border-radius: 19px;
-      }
-
-      .compare-card .icon {
-        margin-bottom: 10px;
-      }
-
-      .compare-card .label {
-        margin-bottom: 10px;
-      }
-
-      .compare-card li {
-        font-size: 13px;
-        line-height: 1.75;
-        padding-left: 17px;
-      }
-
-      .final-cta {
-        padding: 15px 7% 55px;
-      }
-
-      .btn-large {
-        font-size: 15px;
-        padding: 15px 24px;
-      }
-
-      footer {
-        padding: 25px 7%;
-      }
-
-      footer p {
-        font-size: 12px;
-      }
-
-      .toast {
-        width: calc(100% - 32px);
-        max-width: 360px;
-        bottom: 18px;
-        padding: 12px 16px;
-        text-align: center;
-      }
-    }
-
-    @media (max-width: 480px) {
-      nav {
-        padding: 11px 4%;
-        gap: 8px;
-      }
-
-      .logo-text {
-        font-size: 20px;
-      }
-
-      .ditto-logo-nav {
-        width: 27px;
-        height: 27px;
-      }
-
-      .nav-links {
-        gap: 6px;
-      }
-
-      .nav-links button {
-        min-width: 64px;
-        padding: 8px 10px;
-        font-size: 11px;
-      }
-
-      .hero-section {
-        padding: 40px 6% 48px;
-      }
-
-      h1 {
-        font-size: clamp(30px, 8.2vw, 36px);
-        letter-spacing: -0.8px;
-      }
-
-      .hero-subtitle {
-        font-size: 14px;
-      }
-
-      .thought-marquee {
-        padding-top: 35px;
-        padding-bottom: 38px;
-      }
-
-      .card {
-        width: 82vw;
-        max-width: 295px;
-        padding: 17px;
-      }
-
-      .slider::before,
-      .slider::after {
-        width: 16px;
-      }
-
-      .why-ditto {
-        padding: 38px 6% 45px;
-      }
-
-      .compare-card {
-        padding: 19px;
-      }
-    }
-
-    @media (max-width: 350px) {
-      .logo-text {
-        font-size: 18px;
-      }
-
-      .nav-links button {
-        min-width: 58px;
-        padding: 8px;
-        font-size: 10px;
-      }
-
-      .ditto-logo-nav {
-        width: 24px;
-        height: 24px;
-      }
-
-      .hero-section {
-        padding-left: 5%;
-        padding-right: 5%;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .bg,
-      .leftMove,
-      .rightMove {
-        animation: none !important;
-      }
-
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-
-  </style>
-
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ditto | Where Minds Meet Before Appearances</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Kalam&family=Hind+Siliguri:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ece8ff;--ink:#1b1242;--soft:#453b6e;--violet:#6b3df5;--pink:#ff5fa2;--lime:#c8f560;--sky:#8fe3ff;--sun:#ffe066;--head:'Bricolage Grotesque',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(rgba(27,18,66,.16) 1.2px,transparent 1.5px) 0 0/24px 24px var(--paper);overflow-x:hidden}
+h1,h2,.logo,.quote,.label,.user,.footer-logo{font-family:var(--head);font-weight:800}
+
+nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 6%;background:var(--paper);border-bottom:2px solid var(--ink)}
+.logo{display:flex;align-items:center;gap:8px;font-size:26px;color:var(--ink);text-decoration:none}
+.nav-links{display:flex;gap:10px}
+
+.btn{font-family:var(--head);font-weight:800;font-size:18px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:14px;padding:15px 34px;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink);background:var(--sun)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.btn.small{font-size:14px;padding:9px 18px;box-shadow:3px 3px 0 var(--ink)}
+.btn.pink{background:var(--pink)}
+.btn.white{background:#fff}
+.btn.violet{background:var(--violet);color:#fff}
+.btn.pink:hover,.btn.white:hover{background:var(--sun)}
+.btn.violet:hover{background:#5527e0}
+
+.minds{display:inline-flex;gap:3px}
+.minds i{width:13px;height:19px;border-radius:60% 60% 35% 60%;background:var(--violet);transform:rotate(-35deg);transition:.5s}
+.minds i+i{background:var(--pink);transform:rotate(145deg)}
+.minds.big{gap:14px;margin-bottom:35px}
+.minds.big i{width:38px;height:56px}
+.minds.big:hover i{transform:translateX(18px) rotate(-35deg)}
+.minds.big:hover i+i{transform:translateX(-18px) rotate(145deg)}
+
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 6% 90px}
+h1{font-size:clamp(36px,7.5vw,84px);line-height:1;letter-spacing:-.03em;max-width:900px}
+h1 span{color:var(--violet);text-decoration:underline wavy var(--pink) 4px;text-underline-offset:10px}
+.hero p{font-size:18px;line-height:1.6;color:var(--soft);max-width:520px;margin:30px 0}
+
+.wall{background:var(--ink);color:#fff;text-align:center;padding:60px 0 50px;transform:rotate(-1deg);width:102%;margin-left:-1%}
+h2{font-size:clamp(28px,5vw,52px);line-height:1.15;padding:0 5%}
+h2 mark{background:var(--lime);color:var(--ink);padding:0 .15em;display:inline-block;transform:rotate(-2deg)}
+.wall>p{color:#cfc6ff;margin:14px 6% 10px}
+.slider{overflow:hidden;padding:22px 0}
+.track{display:flex;width:max-content;text-align:left;animation:slide 60s linear infinite}
+.track.reverse{animation-direction:reverse}
+.track:hover{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.card{width:min(80vw,320px);flex-shrink:0;margin-right:25px;padding:24px;color:var(--ink);background:var(--sun);border-radius:4px 4px 28px 4px;box-shadow:6px 8px 0 rgba(0,0,0,.35);transform:rotate(-2deg);transition:.3s}
+.card:nth-child(5n+2){background:var(--sky);transform:rotate(1.5deg)}
+.card:nth-child(5n+3){background:var(--lime);transform:rotate(-1deg)}
+.card:nth-child(5n+4){background:#ffb3d1;transform:rotate(2deg)}
+.card:nth-child(5n){background:#fff}
+.card:hover{transform:translateY(-8px)}
+.user{margin-bottom:12px}
+.text{font-family:'Kalam','Hind Siliguri',cursive;font-size:18px;line-height:1.55}
+.trans{font-size:13px;font-style:italic;margin-top:8px;padding-left:10px;border-left:2px solid var(--ink)}
+.match{display:inline-block;margin-top:18px;font-size:12px;font-weight:700;padding:4px 10px;border:1.5px solid var(--ink);border-radius:20px;background:rgba(255,255,255,.7)}
+
+.why{text-align:center;padding:80px 6%}
+.quote{font-size:clamp(20px,3vw,30px);line-height:1.4;max-width:650px;margin:28px auto 45px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;max-width:640px;margin:auto;text-align:left}
+.box{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:28px;box-shadow:8px 8px 0 var(--ink)}
+.box+.box{background:var(--lime)}
+.label{font-size:20px;margin-bottom:12px}
+.box ul{padding-left:18px;line-height:2;color:var(--soft)}
+
+.cta{text-align:center;padding:0 6% 80px}
+footer{text-align:center;padding:30px 6%;border-top:2px solid var(--ink);color:var(--soft);line-height:2}
+.footer-logo{font-size:24px;color:var(--ink)}
+
+@media(max-width:480px){.logo{font-size:20px}.btn.small{font-size:12px;padding:8px 11px}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.slider{overflow-x:auto}}
+</style>
 <base target="_blank">
 </head>
 <body>
 
-  <div class="bg" aria-hidden="true"></div>
-  <div class="light" id="cursor-glow" aria-hidden="true"></div>
+<nav>
+  <a href="#" class="logo" onclick="window.scrollTo(0,0);return false;"><span class="minds"><i></i><i></i></span>Ditto.</a>
+  <div class="nav-links">
+    <button class="btn small pink" onclick="location.href='login.html?mode=signup'">Sign Up</button>
+    <button class="btn small white" onclick="location.href='login.html'">Login</button>
+  </div>
+</nav>
 
-  <!-- NAVBAR -->
-  <nav>
-    <a href="#" class="logo" onclick="window.scrollTo(0,0); return false;">
-      <div class="ditto-logo-nav">
-        <div class="mind-nav left-nav"></div>
-        <div class="mind-nav right-nav"></div>
-      </div>
-      <span class="logo-text">Ditto.</span>
-    </a>
-    <div class="nav-links">
-      <button onclick="window.location.href='login.html?mode=signup'">Sign Up</button>
-      <button onclick="window.location.href='login.html'">Login</button>
+<main class="hero">
+  <div class="minds big"><i></i><i></i></div>
+  <h1>Ever felt the world doesn't <span>understand you?</span></h1>
+  <p>Welcome to Ditto. Connect with like minded people, and never get judged.</p>
+  <button class="btn violet" onclick="location.href='login.html?mode=signup'">Find My Ditto</button>
+</main>
+
+<section class="wall">
+  <h2>See What Others <mark>Ditt</mark></h2>
+  <p>Say What You Can't Say Anywhere.</p>
+  <div class="slider"><div class="track reverse" id="row1"></div></div>
+  <div class="slider"><div class="track" id="row2"></div></div>
+</section>
+
+<section class="why">
+  <h2>How Ditto Is Different?</h2>
+  <p class="quote">"Everywhere else you are measured by numbers.<br>Here, you are discovered by thoughts."</p>
+  <div class="grid">
+    <div class="box">
+      <div class="label">❌ Other Platforms</div>
+      <ul><li>Followers decide value</li><li>Likes create pressure</li><li>Photos come before personality</li></ul>
     </div>
-  </nav>
-
-  <!-- HERO -->
-  <main class="hero-section">
-    <div class="ditto-logo-hero">
-      <div class="mind-hero left-hero"></div>
-      <div class="mind-hero right-hero"></div>
+    <div class="box">
+      <div class="label">✔ Ditto</div>
+      <ul><li>Thoughts come first</li><li>Personality creates connection</li><li>Find people who understand you</li></ul>
     </div>
-    <h1>Ever felt the world doesn't <span>understand you?</span></h1>
-    <p class="hero-subtitle">Welcome to Ditto. Connect with like minded people, and never get judegd.</p>
-    <button class="btn" onclick="window.location.href='login.html?mode=signup'">Find My Ditto</button>
-  </main>
+  </div>
+</section>
 
-  <!-- ============================================ -->
-  <!-- FLOATING THOUGHTS — CLEAN 2-LAYER MARQUEE   -->
-  <!-- ============================================ -->
-  <section class="thought-marquee">
-    <div class="marquee-title">See What Others <span>Ditt</span></div>
-    <div class="marquee-sub">Say What You Can't Say Anywhere.</div>
+<section class="cta">
+  <button class="btn pink" onclick="location.href='login.html?mode=signup'">I Need My Ditto ✨</button>
+</section>
 
-    <!-- TOP ROW — moves RIGHT (rightMove) -->
-    <div class="slider">
-      <div class="track rightMove">
+<footer>
+  <div class="footer-logo">DITTOS.</div>
+  <p>&copy; 2026 Ditto. All rights reserved.</p>
+  <p>Made With Love By Muhammad Zubair.</p>
+</footer>
 
-        <div class="card">
-          <div class="user">&#129504; d/SDC</div>
-          <div class="text">"Dr. Israr ko sunke har koi apne app ko scholar samajne laga ha."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 96%</div>
-        </div>
+<script>
+// Each card: [user, thought, match %, translation]
+const row1 = [
+  ["🧠 d/SDC", "Dr. Israr ko sunke har koi apne app ko scholar samajne laga ha.", 96],
+  ["❤️ d/QDE", "Khud to hazar gunah karte ha aur muje apni galtia ginate ha.", 91],
+  ["👀 d/BLG", "সবার সামনে সবাই ভালো মানুষ। আসল চরিত্রটা দেখা যায় যখন কেউ দেখছে না।", 94, "Everyone looks like a good person in public. Their real character appears when nobody is watching."],
+  ["💪 d/SPA", "Meri puppho iss duniya ki sabse se kamini insan ha.", 93],
+  ["👂 d/QPC", "Log advice free mein dete hain, support kabhi free mein nahi dete.", 89],
+  ["🧠 d/SDC", "Muje ab parne ka man nahi karta, ajj kal nashe bhi karne laga hu.", 96],
+  ["❤️ d/QDE", "Maths teachers ko ubalte lava me fek dena cahiye.", 91],
+  ["💪 d/SPA", "Ye koi naya scholar aya ha market me, mere molle wale use lekin gumrah bolte ha...", 93]
+];
+const row2 = [
+  ["👣 d/BLE", "The internet made us connected, but somehow lonelier.", 95],
+  ["🫶 d/QDG", "ভালোবাসা এখন অনুভূতি নয়, একটা competition হয়ে গেছে।", 90, "Love is no longer a feeling; it has become a competition."],
+  ["🤝 d/SPC", "Respect should be earned, not demanded because of age.", 97],
+  ["👄 d/SLA", "Sab equality ki baat karte hain, jab tak unka privilege challenge na ho.", 95],
+  ["✋ d/BPG", "Some families break your confidence first and then ask why you're so quiet.", 90]
+];
 
-        <div class="card">
-          <div class="user">&#10084;&#65039; d/QDE</div>
-          <div class="text">"Khud to hazar gunah karte ha aur muje apni galtia ginate ha."</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 91%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128064; d/BLG</div>
-          <div class="text">"&#2488;&#2476;&#2494;&#2480; &#2488;&#2494;&#2478;&#2472;&#2503; &#2488;&#2476;&#2494;&#24369; &#2477;&#2494;&#2482;&#2507; &#2478;&#2494;&#2472;&#2497;&#2487;&#2404; &#2438;&#2488;&#2482; &#2458;&#2480;&#2495;&#2468;&#2509;&#2480;&#2463;&#2494; &#2470;&#2503;&#2454;&#2494; &#2527;&#2494;&#2527; &#2479;&#2454;&#2472; &#2453;&#2503;&#2441; &#2470;&#2503;&#2454;&#2458;&#2503; &#2472;&#2494;&#2404;"</div>
-          <div class="trans">Everyone looks like a good person in public. Their real character appears when nobody is watching.</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 94%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128170; d/SPA</div>
-          <div class="text">"Meri puppho iss duniya ki sabse se kamini insan ha."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 93%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128066; d/QPC</div>
-          <div class="text">"Log advice free mein dete hain, support kabhi free mein nahi dete."</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 89%</div>
-        </div>
-
-        <!-- DUPLICATE for seamless loop -->
-        <div class="card">
-          <div class="user">&#129504; d/SDC</div>
-          <div class="text">"Muje ab parne ka man nahi karta, ajj kal nashe bhi karne laga hu."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 96%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#10084;&#65039; d/QDE</div>
-          <div class="text">"Maths teachers ko ubalte lava me fek dena cahiye."</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 91%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128064; d/BLG</div>
-          <div class="text">"&#2488;&#2476;&#2494;&#2480; &#2488;&#2494;&#2478;&#2472;&#2503; &#2488;&#2476;&#2494;&#24369; &#2477;&#2494;&#2482;&#2507; &#2478;&#2494;&#2472;&#2497;&#2487;&#2404; &#2438;&#2488;&#2482; &#2458;&#2480;&#2495;&#2468;&#2509;&#2480;&#2463;&#2494; &#2470;&#2503;&#2454;&#2494; &#2527;&#2494;&#2527; &#2479;&#2454;&#2472; &#2453;&#2503;&#2441; &#2470;&#2503;&#2454;&#2458;&#2503; &#2472;&#2494;&#2404;"</div>
-          <div class="trans">Everyone looks like a good person in public. Their real character appears when nobody is watching.</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 94%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128170; d/SPA</div>
-          <div class="text">"Ye koi naya scholar aya ha market me, mere molle wale use lekin gumrah bolte ha..."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 93%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128066; d/QPC</div>
-          <div class="text">"Log advice free mein dete hain, support kabhi free mein nahi dete."</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 89%</div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- BOTTOM ROW — moves LEFT (leftMove) -->
-    <div class="slider">
-      <div class="track leftMove">
-
-        <div class="card">
-          <div class="user">&#128099; d/BLE</div>
-          <div class="text">"The internet made us connected, but somehow lonelier."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 95%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#129782; d/QDG</div>
-          <div class="text">"&#2477;&#2494;&#2482;&#2507;&#2476;&#2494;&#2488;&#2494; &#2447;&#2454;&#2478; &#2437;&#2472;&#2497;&#2477;&#2498;&#2468;&#2495; &#2472;&#2527;, &#2447;&#2453;&#2463;&#2494; competition &#2489;&#2527;&#2503; &#2470;&#2503;&#2458;&#2503;&#2404;"</div>
-          <div class="trans">Love is no longer a feeling; it has become a competition.</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 90%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#129309; d/SPC</div>
-          <div class="text">"Respect should be earned, not demanded because of age."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 97%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128068; d/SLA</div>
-          <div class="text">"Sab equality ki baat karte hain, jab tak unka privilege challenge na ho."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 95%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#9995; d/BPG</div>
-          <div class="text">"Some families break your confidence first and then ask why you're so quiet."</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 90%</div>
-        </div>
-
-        <!-- DUPLICATE for seamless loop -->
-        <div class="card">
-          <div class="user">&#128099; d/BLE</div>
-          <div class="text">"The internet made us connected, but somehow lonelier."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 95%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#129782; d/QDG</div>
-          <div class="text">"&#2477;&#2494;&#2482;&#2507;&#2476;&#2494;&#2488;&#2494; &#2447;&#2454;&#2478; &#2437;&#2472;&#2497;&#2477;&#2498;&#2468;&#2495; &#2472;&#2527;, &#2447;&#2453;&#2463;&#2494; competition &#2489;&#2527;&#2503; &#2470;&#2503;&#2458;&#2503;&#2404;"</div>
-          <div class="trans">Love is no longer a feeling; it has become a competition.</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 90%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#129309; d/SPC</div>
-          <div class="text">"Respect should be earned, not demanded because of age."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 97%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#128068; d/SLA</div>
-          <div class="text">"Sab equality ki baat karte hain, jab tak unka privilege challenge na ho."</div>
-          <div class="match match-green">&#128154; True Ditto &bull; 95%</div>
-        </div>
-
-        <div class="card">
-          <div class="user">&#9995; d/BPG</div>
-          <div class="text">"Some families break your confidence first and then ask why you're so quiet."</div>
-          <div class="match match-yellow">&#128155; Strong Ditto &bull; 90%</div>
-        </div>
-
-      </div>
-    </div>
-
-  </section>
-
-  <!-- WHY DITTO -->
-  <section class="why-ditto">
-    <h2>How Ditto Is Different?</h2>
-    <p class="quote">"Everywhere else you are measured by numbers.<br>Here, you are discovered by thoughts."</p>
-
-    <div class="compare-grid">
-      <div class="compare-card">
-        <div class="icon">&#10060;</div>
-        <div class="label label-red">Other Platforms</div>
-        <ul>
-          <li><span class="dot-red">&#8226;</span>Followers decide value</li>
-          <li><span class="dot-red">&#8226;</span>Likes create pressure</li>
-          <li><span class="dot-red">&#8226;</span>Photos come before personality</li>
-        </ul>
-      </div>
-      <div class="compare-card">
-        <div class="icon">&#10004;</div>
-        <div class="label label-green">Ditto</div>
-        <ul>
-          <li><span class="dot-green">&#8226;</span>Thoughts come first</li>
-          <li><span class="dot-green">&#8226;</span>Personality creates connection</li>
-          <li><span class="dot-green">&#8226;</span>Find people who understand you</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="final-cta">
-    <button class="btn btn-large" onclick="window.location.href='login.html?mode=signup'">I Need My Ditto &#10024;</button>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div style="max-width: 600px; margin: 0 auto;">
-      <div class="footer-logo">DITTOS.</div>
-      <p class="copy">&copy; 2026 Ditto. All rights reserved.</p>
-      <p> Made With Love By Muhammad Zubair</p>.</p>
-    </div>
-  </footer>
-
-  <!-- Toast -->
-  <div id="toast" class="toast"></div>
-
-  <!-- JAVASCRIPT -->
-  <script>
-    // Cursor glow
-    const glow = document.getElementById("cursor-glow");
-    if (window.matchMedia("(pointer:fine)").matches) {
-      window.addEventListener("mousemove", (e) => {
-        glow.style.transform = `translate3d(${e.clientX - 140}px, ${e.clientY - 140}px, 0)`;
-      });
-    }
-
-    // Toast
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2500);
-    }
-  </script>
-
+function fill(id, list) {
+  const html = list.map(([user, text, score, trans]) => `
+    <div class="card">
+      <div class="user">${user}</div>
+      <div class="text">"${text}"</div>
+      ${trans ? `<div class="trans">${trans}</div>` : ""}
+      <div class="match">${score >= 93 ? "💚 True" : "💛 Strong"} Ditto • ${score}%</div>
+    </div>`).join("");
+  document.getElementById(id).innerHTML = html + html; // doubled for a seamless loop
+}
+fill("row1", row1);
+fill("row2", row2);
+</script>
 </body>
 </html>
