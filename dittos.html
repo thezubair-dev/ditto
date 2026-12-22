@@ -1,652 +1,352 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ditto | Find Dittos</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; overflow-x: hidden; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #050510; color: white; min-height: 100vh; min-height: 100dvh;
-      padding-bottom: 80px;
-    }
-
-    .bg {
-      position: fixed; inset: 0; z-index: -2;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.35), transparent 30%),
-        radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.25), transparent 30%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.2), transparent 30%);
-      filter: blur(80px); animation: bgMove 10s infinite alternate ease-in-out;
-    }
-    @keyframes bgMove { 100% { transform: scale(1.08); } }
-
-    .page-header {
-      padding: 20px 6% 10px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .page-title {
-      font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;
-    }
-    .page-subtitle { color: #64748b; font-size: 14px; }
-
-    .daily-limit {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px; padding: 8px 14px;
-      font-size: 13px; color: #94a3b8;
-    }
-    .limit-dots { display: flex; gap: 4px; }
-    .limit-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: rgba(255,255,255,0.1); transition: all 0.3s ease;
-    }
-    .limit-dot.used { background: #8b5cf6; box-shadow: 0 0 8px rgba(139,92,246,0.4); }
-
-    .find-btn-container {
-      text-align: center; padding: 40px 6%;
-    }
-    .find-btn {
-      padding: 18px 56px; border-radius: 50px;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4); color: white;
-      border: none; font-size: 18px; font-weight: 700;
-      font-family: 'Space Grotesk', sans-serif; cursor: pointer;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.3);
-      position: relative; overflow: hidden;
-    }
-    .find-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 50px rgba(139, 92, 246, 0.5); }
-    .find-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
-    .find-btn::after {
-      content: ''; position: absolute; top: -50%; left: -50%;
-      width: 200%; height: 200%;
-      background: radial-gradient(circle, rgba(255,255,255,0.1), transparent 60%);
-      animation: pulse 3s infinite;
-    }
-    @keyframes pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 0.6; } }
-
-    .find-subtitle {
-      color: #64748b; font-size: 14px; margin-top: 16px;
-    }
-
-    .match-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-      border-radius: 24px; padding: 28px;
-      margin: 0 6% 20px; max-width: 480px; margin-left: auto; margin-right: auto;
-      text-align: center;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-      animation: matchAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      display: none;
-    }
-    .match-card.show { display: block; }
-    @keyframes matchAppear {
-      from { opacity: 0; transform: translateY(30px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .match-avatar {
-      width: 80px; height: 80px; border-radius: 50%;
-      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
-      border: 2px solid rgba(139, 92, 246, 0.3);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 40px; margin: 0 auto 16px;
-      box-shadow: 0 0 40px rgba(139, 92, 246, 0.15);
-    }
-    .match-name {
-      font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .match-dittoid {
-      font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      margin-bottom: 8px;
-    }
-    .match-bio {
-      color: #94a3b8; font-size: 14px; line-height: 1.5;
-      margin-bottom: 20px; max-width: 320px; margin-left: auto; margin-right: auto;
-    }
-
-    .match-tier-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 20px; border-radius: 30px;
-      font-size: 14px; font-weight: 700; margin-bottom: 20px;
-    }
-    .tier-true {
-      background: rgba(16, 185, 129, 0.1); color: #34d399;
-      border: 1px solid rgba(16,185,129,0.25);
-      box-shadow: 0 0 20px rgba(16,185,129,0.1);
-    }
-    .tier-strong {
-      background: rgba(251, 191, 36, 0.1); color: #fbbf24;
-      border: 1px solid rgba(251,191,36,0.25);
-      box-shadow: 0 0 20px rgba(251,191,36,0.1);
-    }
-    .tier-ditto {
-      background: rgba(139, 92, 246, 0.1); color: #a78bfa;
-      border: 1px solid rgba(139,92,246,0.25);
-      box-shadow: 0 0 20px rgba(139,92,246,0.1);
-    }
-
-    .match-breakdown {
-      display: flex; justify-content: center; gap: 16px;
-      margin-bottom: 24px; flex-wrap: wrap;
-    }
-    .match-item {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 14px; padding: 12px 16px; text-align: center;
-      min-width: 100px;
-    }
-    .match-item .label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .match-item .value { font-size: 14px; font-weight: 600; }
-    .match-item .value.match { color: #34d399; }
-    .match-item .value.nomatch { color: #f87171; }
-
-    .match-actions {
-      display: flex; gap: 12px; justify-content: center;
-    }
-    .match-btn {
-      padding: 12px 28px; border-radius: 30px;
-      font-size: 14px; font-weight: 600; font-family: 'Inter', sans-serif;
-      cursor: pointer; transition: all 0.3s ease; border: none;
-    }
-    .btn-message {
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4); color: white;
-    }
-    .btn-message:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4); }
-    .btn-skip {
-      background: rgba(255,255,255,0.05); color: #94a3b8;
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    .btn-skip:hover { background: rgba(255,255,255,0.1); color: white; }
-
-    .my-dittos-section {
-      padding: 0 6%; max-width: 600px; margin: 0 auto;
-    }
-    .section-header {
-      font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600;
-      color: #a78bfa; text-transform: uppercase; letter-spacing: 1px;
-      margin-bottom: 12px; margin-top: 20px;
-    }
-    .dittos-list {
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .dittos-item {
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.05);
-      border-radius: 16px; padding: 14px 18px;
-      cursor: pointer; transition: all 0.3s ease;
-      text-decoration: none; color: inherit;
-    }
-    .dittos-item:hover {
-      border-color: rgba(139, 92, 246, 0.2);
-      background: rgba(139, 92, 246, 0.04);
-    }
-    .dittos-avatar {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; flex-shrink: 0;
-    }
-    .dittos-info { flex: 1; }
-    .dittos-name { font-size: 14px; font-weight: 600; }
-    .dittos-id { font-size: 12px; color: #64748b; }
-    .dittos-tier {
-      font-size: 11px; font-weight: 600; padding: 4px 10px;
-      border-radius: 20px;
-    }
-
-    .chat-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(10px); z-index: 3000;
-      display: none; align-items: flex-end; justify-content: center;
-    }
-    .chat-overlay.show { display: flex; }
-    .chat-container {
-      width: 100%; max-width: 600px; height: 80vh;
-      background: #0a0a1a; border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 24px 24px 0 0;
-      display: flex; flex-direction: column;
-    }
-    .chat-header {
-      display: flex; align-items: center; gap: 12px;
-      padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .chat-back {
-      background: none; border: none; color: #94a3b8;
-      font-size: 20px; cursor: pointer;
-    }
-    .chat-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; }
-    .chat-messages {
-      flex: 1; overflow-y: auto; padding: 16px 20px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .chat-msg {
-      max-width: 75%; padding: 10px 14px; border-radius: 16px;
-      font-size: 14px; line-height: 1.5;
-    }
-    .chat-msg.sent {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
-      color: white; border-bottom-right-radius: 4px;
-    }
-    .chat-msg.received {
-      align-self: flex-start;
-      background: rgba(255,255,255,0.06);
-      color: #e2e8f0; border-bottom-left-radius: 4px;
-    }
-    .chat-input-row {
-      display: flex; gap: 10px; padding: 12px 20px 20px;
-      border-top: 1px solid rgba(255,255,255,0.06);
-    }
-    .chat-input {
-      flex: 1; padding: 12px 16px; border-radius: 24px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03); color: white;
-      font-size: 14px; font-family: 'Inter', sans-serif; outline: none;
-    }
-    .chat-send {
-      padding: 12px 20px; border-radius: 24px;
-      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-      color: white; border: none; font-size: 14px; font-weight: 600;
-      cursor: pointer;
-    }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      height: 64px; background: rgba(5, 5, 16, 0.85);
-      backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      display: flex; justify-content: space-around; align-items: center;
-      z-index: 1000; padding: 0 10px;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 3px; color: #64748b; text-decoration: none;
-      font-size: 11px; font-weight: 500; transition: all 0.3s ease;
-      cursor: pointer; padding: 6px 16px; border-radius: 12px;
-    }
-    .nav-item .icon { font-size: 20px; }
-    .nav-item:hover, .nav-item.active { color: #a78bfa; }
-    .nav-item.active { background: rgba(139, 92, 246, 0.08); }
-
-    .toast {
-      position: fixed; bottom: 80px; left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: rgba(139, 92, 246, 0.95); backdrop-filter: blur(20px);
-      color: white; padding: 14px 28px; border-radius: 16px;
-      font-size: 14px; font-weight: 500; z-index: 4000;
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: 'Inter', sans-serif; pointer-events: none;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .toast.error { background: rgba(239, 68, 68, 0.95); }
-    .toast.success { background: rgba(16, 185, 129, 0.95); }
-
-    .loading-matches {
-      text-align: center; padding: 40px; color: #64748b;
-    }
-    .loading-matches .spinner {
-      width: 32px; height: 32px; border: 2px solid rgba(139,92,246,0.2);
-      border-top-color: #8b5cf6; border-radius: 50%;
-      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    @media(max-width: 480px) {
-      .page-title { font-size: 22px; }
-      .find-btn { padding: 16px 40px; font-size: 16px; }
-      .match-card { padding: 20px; margin: 0 4% 16px; }
-    }
-  </style>
-
-<base target="_blank">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ditto | Find Dittos</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ece8ff;--ink:#1b1242;--soft:#453b6e;--violet:#6b3df5;--pink:#ff5fa2;--lime:#c8f560;--sky:#8fe3ff;--sun:#ffe066;--head:'Bricolage Grotesque',sans-serif;--line:2px solid var(--ink)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(rgba(27,18,66,.16) 1.2px,transparent 1.5px) 0 0/24px 24px var(--paper);min-height:100vh;padding-bottom:100px}
+.page-title,.match-name,.match-dittoid,.section-header,.chat-title,.dittos-name{font-family:var(--head);font-weight:800}
+.page-header{max-width:600px;margin:auto;padding:24px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.page-title{font-size:32px;line-height:1.1}
+.page-subtitle,.find-subtitle,.match-bio,.dittos-id{color:var(--soft);font-size:14px}
+.daily-limit{display:flex;gap:8px;align-items:center;background:#fff;border:var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+.limit-dots{display:flex;gap:5px}
+.limit-dot{width:11px;height:11px;border:var(--line);border-radius:50%}
+.limit-dot.used{background:var(--pink)}
+.find-btn,.match-btn,.chat-send,.chat-back{font-family:var(--head);font-weight:800;color:var(--ink);border:var(--line);border-radius:14px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:.15s}
+.find-btn:hover:enabled,.match-btn:hover,.chat-send:hover,.chat-back:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.find-btn:active:enabled,.match-btn:active,.chat-send:active,.chat-back:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.find-btn-container{text-align:center;padding:48px 20px}
+.find-btn{background:var(--violet);color:#fff;font-size:20px;padding:18px 40px}
+.find-btn:disabled{opacity:.55;cursor:not-allowed}
+.find-subtitle{margin-top:16px}
+.match-card,.my-dittos-section{width:calc(100% - 40px);max-width:560px;margin:30px auto}
+.match-card{display:none;text-align:center;background:var(--sun);padding:28px 20px;border:var(--line);border-radius:6px 6px 32px 6px;box-shadow:8px 8px 0 var(--ink)}
+.match-card.show{display:block}
+.match-avatar,.dittos-avatar{display:flex;align-items:center;justify-content:center;background:#fff;border:var(--line);border-radius:50%;flex-shrink:0}
+.match-avatar{width:84px;height:84px;font-size:40px;margin:0 auto 14px}
+.match-name{font-size:24px}
+.match-dittoid{color:var(--violet);margin-bottom:8px}
+.match-bio{margin-bottom:18px}
+.match-tier-badge,.dittos-tier{display:inline-block;border:1.5px solid var(--ink);border-radius:20px;font-weight:700;padding:6px 14px}
+.tier-true{background:var(--lime)}
+.tier-strong{background:var(--sky)}
+.tier-ditto{background:#ffb3d1}
+.match-breakdown{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+.match-item{background:#fff;border:var(--line);border-radius:12px;padding:10px 14px;min-width:88px}
+.match-item .label{font-size:12px;color:var(--soft)}
+.match-item .value{font-weight:700}
+.value.match{color:#247a3d}
+.value.nomatch{color:#b4235f}
+.match-actions{display:flex;justify-content:center;gap:14px}
+.match-btn{padding:12px 26px;font-size:15px}
+.btn-message,.chat-send{background:var(--lime)}
+.btn-skip,.chat-back{background:#fff}
+.section-header{font-size:22px;margin-bottom:14px}
+.dittos-list{display:flex;flex-direction:column;gap:14px}
+.dittos-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:var(--line);border-radius:16px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:.15s}
+.dittos-item:hover{background:var(--sun);transform:translate(-2px,-2px)}
+.dittos-avatar{width:46px;height:46px;font-size:22px}
+.dittos-info{flex:1;min-width:0}
+.dittos-tier{font-size:11px;padding:4px 9px}
+.chat-overlay{position:fixed;inset:0;z-index:3000;background:rgba(27,18,66,.6);display:none;align-items:flex-end;justify-content:center}
+.chat-overlay.show{display:flex}
+.chat-container{width:100%;max-width:600px;height:80vh;height:80dvh;display:flex;flex-direction:column;background:var(--paper);border:var(--line);border-radius:24px 24px 0 0}
+.chat-header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:var(--line)}
+.chat-back{width:38px;height:38px;font-size:18px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:78%;padding:10px 14px;border:var(--line);border-radius:16px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.chat-msg.sent{align-self:flex-end;background:var(--sun);border-bottom-right-radius:4px}
+.chat-msg.received{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.chat-input-row{display:flex;gap:12px;padding:12px 18px 20px;border-top:var(--line)}
+.chat-input{flex:1;min-width:0;padding:12px 16px;border:var(--line);border-radius:14px;font:16px 'DM Sans',sans-serif;color:var(--ink)}
+.chat-send{padding:10px 18px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:var(--line)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;padding:5px 14px;border:2px solid transparent;border-radius:12px}
+.nav-item .icon{font-size:20px}
+.nav-item.active,.nav-item:hover{background:var(--lime);border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:90px;z-index:4000;width:max-content;max-width:calc(100% - 32px);transform:translateX(-50%);background:var(--sun);border:var(--line);border-radius:14px;padding:13px 20px;font-weight:700;box-shadow:4px 4px 0 var(--ink);opacity:0;visibility:hidden;transition:.3s}
+.toast.show{opacity:1;visibility:visible}
+.toast.error{background:var(--pink)}
+.toast.success{background:var(--lime)}
+@media(max-width:400px){.page-title{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="bg" aria-hidden="true"></div>
 
-  <div class="page-header">
-    <div>
-      <div class="page-title">Find Dittos</div>
-      <div class="page-subtitle">Discover people who think like you</div>
+<header class="page-header">
+  <div>
+    <div class="page-title">Find Dittos</div>
+    <div class="page-subtitle">Discover people who think like you</div>
+  </div>
+  <div class="daily-limit"><span>Today:</span>
+    <div class="limit-dots"><div class="limit-dot" id="dot1"></div><div class="limit-dot" id="dot2"></div></div>
+  </div>
+</header>
+
+<div class="find-btn-container" id="findContainer">
+  <button class="find-btn" id="findBtn" onclick="findDitto()">Find My Ditto</button>
+  <div class="find-subtitle" id="findSubtitle">You can find 2 dittos per day</div>
+</div>
+
+<div class="match-card" id="matchCard">
+  <div class="match-avatar" id="matchAvatar">&#129504;</div>
+  <div class="match-name" id="matchName">Name</div>
+  <div class="match-dittoid" id="matchDittoid">d/---</div>
+  <div class="match-bio" id="matchBio"></div>
+  <div class="match-tier-badge" id="matchTier"></div>
+  <div class="match-breakdown" id="matchBreakdown"></div>
+  <div class="match-actions">
+    <button class="match-btn btn-message" onclick="openChat()">Message</button>
+    <button class="match-btn btn-skip" onclick="skipMatch()">Skip</button>
+  </div>
+</div>
+
+<div class="my-dittos-section" id="myDittosSection" style="display:none;">
+  <div class="section-header">Your Dittos</div>
+  <div class="dittos-list" id="dittosList"></div>
+</div>
+
+<div class="chat-overlay" id="chatOverlay">
+  <div class="chat-container">
+    <div class="chat-header">
+      <button class="chat-back" onclick="closeChat()" aria-label="Back">&#8592;</button>
+      <div class="chat-title" id="chatTitle">Chat</div>
     </div>
-    <div class="daily-limit">
-      <span>Today:</span>
-      <div class="limit-dots">
-        <div class="limit-dot" id="dot1"></div>
-        <div class="limit-dot" id="dot2"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="find-btn-container" id="findContainer">
-    <button class="find-btn" id="findBtn" onclick="findDitto()">Find My Ditto</button>
-    <div class="find-subtitle" id="findSubtitle">You can find 2 dittos per day</div>
-  </div>
-
-  <div class="match-card" id="matchCard">
-    <div class="match-avatar" id="matchAvatar">&#129504;</div>
-    <div class="match-name" id="matchName">Name</div>
-    <div class="match-dittoid" id="matchDittoid">d/---</div>
-    <div class="match-bio" id="matchBio">Bio</div>
-    <div class="match-tier-badge" id="matchTier">True Ditto</div>
-    <div class="match-breakdown" id="matchBreakdown"></div>
-    <div class="match-actions">
-      <button class="match-btn btn-message" onclick="openChat()">Message</button>
-      <button class="match-btn btn-skip" onclick="skipMatch()">Skip</button>
-    </div>
-  </div>
-
-  <div class="my-dittos-section" id="myDittosSection" style="display:none;">
-    <div class="section-header">Your Dittos</div>
-    <div class="dittos-list" id="dittosList"></div>
-  </div>
-
-  <div class="chat-overlay" id="chatOverlay">
-    <div class="chat-container">
-      <div class="chat-header">
-        <button class="chat-back" onclick="closeChat()">&#8592;</button>
-        <div class="chat-title" id="chatTitle">Chat</div>
-      </div>
-      <div class="chat-messages" id="chatMessages"></div>
-      <div class="chat-input-row">
-        <input type="text" class="chat-input" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()">
-        <button class="chat-send" onclick="sendMessage()">Send</button>
-      </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="chat-send" onclick="sendMessage()">Send</button>
     </div>
   </div>
+</div>
 
-  <nav class="bottom-nav">
-    <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
-    <a href="ditts.html" class="nav-item"><span class="icon">&#128172;</span>Ditts</a>
-    <a href="dittos.html" class="nav-item active"><span class="icon">&#129309;</span>Dittos</a>
-    <a href="profile.html" class="nav-item"><span class="icon">&#128100;</span>Profile</a>
-  </nav>
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="icon">&#127968;</span>Home</a>
+  <a href="ditts.html" class="nav-item"><span class="icon">&#128172;</span>Ditts</a>
+  <a href="dittos.html" class="nav-item active"><span class="icon">&#129309;</span>Dittos</a>
+  <a href="profile.html" class="nav-item"><span class="icon">&#128100;</span>Profile</a>
+</nav>
 
-  <div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, getDocs, collection, query, where, addDoc, updateDoc, onSnapshot, orderBy, serverTimestamp, setDoc, enableNetwork } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, addDoc, updateDoc, onSnapshot, orderBy, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
-      authDomain: "dittoweb.firebaseapp.com",
-      projectId: "dittoweb",
-      storageBucket: "dittoweb.firebasestorage.app",
-      messagingSenderId: "902164300349",
-      appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
-      measurementId: "G-JP34BSJ3RB"
-    };
+const app = initializeApp({
+  apiKey: "AIzaSyCRU2XnvDbSMKlOqAMijcUGYPC4RKg9nPM",
+  authDomain: "dittoweb.firebaseapp.com",
+  projectId: "dittoweb",
+  storageBucket: "dittoweb.firebasestorage.app",
+  messagingSenderId: "902164300349",
+  appId: "1:902164300349:web:307e58ba6e3e9dbc33a054",
+  measurementId: "G-JP34BSJ3RB"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const MAX_DAILY = 2;
+const avatars = { '1':'&#129504;','2':'&#10084;&#65039;','3':'&#128064;','4':'&#128170;','5':'&#128066;','6':'&#128099;','7':'&#129782;','8':'&#129309;','9':'&#128068;','10':'&#9995;' };
+const hearts = { 'True Ditto':'💚', 'Strong Ditto':'💛', 'Ditto':'💜' };
+const tierClass = (t) => t === 'True Ditto' ? 'tier-true' : t === 'Strong Ditto' ? 'tier-strong' : 'tier-ditto';
+const capitalize = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : '-';
+// Makes user-written text safe to place inside HTML
+const esc = (s) => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-    try { await enableNetwork(db); } catch(e) {}
+let currentUser = null, myData = null, currentMatch = null, dailyUsed = 0, stopChat = null;
 
-    let currentUser = null;
-    let myData = null;
-    let currentMatch = null;
-    let dailyUsed = 0;
-    const MAX_DAILY = 2;
-    const avatars = { '1': '&#129504;', '2': '&#10084;&#65039;', '3': '&#128064;', '4': '&#128170;', '5': '&#128066;', '6': '&#128099;', '7': '&#129782;', '8': '&#129309;', '9': '&#128068;', '10': '&#9995;' };
+function showToast(msg, type = '') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) { window.location.href = 'login.html'; return; }
-      currentUser = user;
-      try {
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (!userDoc.exists() || !userDoc.data().profileComplete) {
-          window.location.href = 'quiz.html'; return;
-        }
-        myData = userDoc.data();
-        checkDailyLimit();
-        loadMyDittos();
-      } catch (err) {
-        showToast('Error loading: ' + err.message, 'error');
-      }
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  currentUser = user;
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!snap.exists() || !snap.data().profileComplete) { window.location.href = 'quiz.html'; return; }
+    myData = snap.data();
+    await checkDailyLimit();
+    loadMyDittos();
+  } catch (err) {
+    showToast('Error loading: ' + err.message, 'error');
+  }
+});
+
+async function checkDailyLimit() {
+  const last = new Date(myData.lastMatchReset || 0);
+  const now = new Date();
+  if (last.toDateString() !== now.toDateString()) {
+    dailyUsed = 0;
+    await updateDoc(doc(db, 'users', currentUser.uid), { dailyMatchesUsed: 0, lastMatchReset: now.toISOString() });
+  } else {
+    dailyUsed = myData.dailyMatchesUsed || 0;
+  }
+  updateLimitUI();
+}
+
+function updateLimitUI() {
+  $('dot1').classList.toggle('used', dailyUsed >= 1);
+  $('dot2').classList.toggle('used', dailyUsed >= 2);
+  const full = dailyUsed >= MAX_DAILY, left = MAX_DAILY - dailyUsed;
+  $('findBtn').disabled = full;
+  $('findBtn').textContent = full ? 'Come Back Tomorrow' : 'Find My Ditto';
+  $('findSubtitle').textContent = full ? 'You have used all your daily matches' : `You can find ${left} more ditto${left !== 1 ? 's' : ''} today`;
+}
+
+function tierOf(a, b) {
+  if (!a || !b || !a.drive || a.drive !== b.drive) return 'No Ditto';
+  const n = ['energy', 'heart', 'drive'].filter(d => a[d] && a[d] === b[d]).length;
+  return n === 3 ? 'True Ditto' : n === 2 ? 'Strong Ditto' : 'Ditto';
+}
+
+window.findDitto = async () => {
+  if (!myData) return showToast('Loading... please wait', 'error');
+  if (dailyUsed >= MAX_DAILY) return showToast('Daily limit reached!', 'error');
+  $('findBtn').disabled = true;
+  $('findBtn').textContent = 'Searching...';
+  try {
+    const all = await getDocs(collection(db, 'users'));
+    const candidates = [];
+    all.forEach(d => {
+      const u = d.data();
+      if (d.id === currentUser.uid || !u.profileComplete || !u.dittoid) return;
+      const tier = tierOf(myData.dittoid, u.dittoid);
+      if (tier !== 'No Ditto') candidates.push({ ...u, uid: d.id, tier });
     });
-
-    function checkDailyLimit() {
-      const lastReset = myData.lastMatchReset ? new Date(myData.lastMatchReset) : new Date(0);
-      const now = new Date();
-      const isNewDay = lastReset.getDate() !== now.getDate() || lastReset.getMonth() !== now.getMonth() || lastReset.getFullYear() !== now.getFullYear();
-
-      if (isNewDay) {
-        dailyUsed = 0;
-        updateDoc(doc(db, 'users', currentUser.uid), { dailyMatchesUsed: 0, lastMatchReset: now.toISOString() });
-      } else {
-        dailyUsed = myData.dailyMatchesUsed || 0;
-      }
-      updateLimitUI();
+    if (!candidates.length) {
+      showToast('No matches found right now. Try again later!', 'error');
+      return updateLimitUI();
     }
+    const rank = { 'True Ditto': 3, 'Strong Ditto': 2, 'Ditto': 1 };
+    const best = Math.max(...candidates.map(c => rank[c.tier]));
+    const top = candidates.filter(c => rank[c.tier] === best);
+    currentMatch = top[Math.floor(Math.random() * top.length)];
+    showMatchCard(currentMatch);
 
-    function updateLimitUI() {
-      document.getElementById('dot1').classList.toggle('used', dailyUsed >= 1);
-      document.getElementById('dot2').classList.toggle('used', dailyUsed >= 2);
-      const btn = document.getElementById('findBtn');
-      const sub = document.getElementById('findSubtitle');
-      if (dailyUsed >= MAX_DAILY) {
-        btn.disabled = true;
-        btn.textContent = 'Come Back Tomorrow';
-        sub.textContent = 'You have used all your daily matches';
-      } else {
-        btn.disabled = false;
-        btn.textContent = 'Find My Ditto';
-        sub.textContent = `You can find ${MAX_DAILY - dailyUsed} more ditto${MAX_DAILY - dailyUsed !== 1 ? 's' : ''} today`;
-      }
-    }
+    await setDoc(doc(db, 'matches', `${currentUser.uid}_${currentMatch.uid}`), {
+      user1: currentUser.uid, user2: currentMatch.uid, tier: currentMatch.tier, createdAt: serverTimestamp()
+    });
+    dailyUsed++;
+    myData.dittosCount = (myData.dittosCount || 0) + 1;
+    await updateDoc(doc(db, 'users', currentUser.uid), { dailyMatchesUsed: dailyUsed, dittosCount: myData.dittosCount });
+    updateLimitUI();
+    loadMyDittos();
+  } catch (err) {
+    console.error('Find error:', err);
+    showToast('Error finding match: ' + err.message, 'error');
+    updateLimitUI();
+  }
+};
 
-    function tierOf(a, b) {
-      if (!a || !b) return { tier: 'No Ditto', n: 0, driveMatch: false };
-      const dims = ['energy', 'heart', 'drive'];
-      const matches = dims.filter(d => a[d] && b[d] && a[d] === b[d]);
-      const n = matches.length;
-      const driveMatch = a.drive && b.drive && a.drive === b.drive;
-      if (!driveMatch) return { tier: 'No Ditto', n, driveMatch };
-      if (n === 3) return { tier: 'True Ditto', n, driveMatch };
-      if (n === 2) return { tier: 'Strong Ditto', n, driveMatch };
-      if (n === 1) return { tier: 'Ditto', n, driveMatch };
-      return { tier: 'No Ditto', n, driveMatch };
-    }
+function showMatchCard(m) {
+  $('findContainer').style.display = 'none';
+  $('matchCard').classList.add('show');
+  $('matchAvatar').innerHTML = avatars[m.avatar] || '&#129504;';
+  $('matchName').textContent = m.displayName || 'Ditto User';
+  $('matchDittoid').textContent = m.dittoidCode || 'd/---';
+  $('matchBio').textContent = m.bio || '';
+  $('matchTier').textContent = `${m.tier} ${hearts[m.tier]}`;
+  $('matchTier').className = 'match-tier-badge ' + tierClass(m.tier);
+  $('matchBreakdown').innerHTML = ['energy', 'heart', 'drive'].map(k => `
+    <div class="match-item">
+      <div class="label">${capitalize(k)}</div>
+      <div class="value ${myData.dittoid[k] === m.dittoid[k] ? 'match' : 'nomatch'}">${esc(capitalize(m.dittoid[k]))}</div>
+    </div>`).join('');
+}
 
-    window.findDitto = async function() {
-      if (dailyUsed >= MAX_DAILY) { showToast('Daily limit reached!', 'error'); return; }
-      if (!myData) { showToast('Loading... please wait', 'error'); return; }
+window.skipMatch = () => {
+  $('matchCard').classList.remove('show');
+  $('findContainer').style.display = 'block';
+  currentMatch = null;
+};
 
-      const btn = document.getElementById('findBtn');
-      btn.disabled = true; btn.textContent = 'Searching...';
+const chatRef = () => collection(db, 'chats', [currentUser.uid, currentMatch.uid].sort().join('_'), 'messages');
 
-      try {
-        const allUsersSnap = await getDocs(collection(db, 'users'));
-        const candidates = [];
-        allUsersSnap.forEach(docSnap => {
-          const u = docSnap.data();
-          if (u.uid !== currentUser.uid && u.profileComplete && u.dittoid) {
-            const tier = tierOf(myData.dittoid, u.dittoid);
-            if (tier.tier !== 'No Ditto') {
-              candidates.push({ ...u, tier, uid: u.uid });
-            }
-          }
-        });
+window.openChat = () => {
+  if (!currentMatch) return;
+  $('chatOverlay').classList.add('show');
+  $('chatTitle').textContent = currentMatch.displayName || 'Ditto User';
+  $('chatMessages').innerHTML = '';
+  if (stopChat) stopChat();
+  stopChat = onSnapshot(query(chatRef(), orderBy('createdAt', 'asc')), (snap) => {
+    const box = $('chatMessages');
+    box.innerHTML = '';
+    snap.forEach(d => {
+      const msg = d.data();
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + (msg.senderId === currentUser.uid ? 'sent' : 'received');
+      div.textContent = msg.text;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }, (err) => console.error('Chat error:', err));
+};
 
-        if (candidates.length === 0) {
-          showToast('No matches found right now. Try again later!', 'error');
-          btn.disabled = false; btn.textContent = 'Find My Ditto';
-          return;
-        }
+window.closeChat = () => {
+  $('chatOverlay').classList.remove('show');
+  if (stopChat) stopChat();
+  stopChat = null;
+};
 
-        const tierOrder = { 'True Ditto': 3, 'Strong Ditto': 2, 'Ditto': 1 };
-        candidates.sort((a, b) => tierOrder[b.tier.tier] - tierOrder[a.tier.tier]);
-        const topTier = candidates[0].tier.tier;
-        const topCandidates = candidates.filter(c => c.tier.tier === topTier);
-        currentMatch = topCandidates[Math.floor(Math.random() * topCandidates.length)];
+window.sendMessage = async () => {
+  const input = $('chatInput'), text = input.value.trim();
+  if (!text || !currentMatch || !myData) return;
+  input.value = '';
+  try {
+    await addDoc(chatRef(), { senderId: currentUser.uid, senderName: myData.displayName || 'Ditto User', text, createdAt: serverTimestamp() });
+  } catch (err) {
+    input.value = text;
+    showToast('Failed to send message', 'error');
+  }
+};
 
-        showMatchCard(currentMatch);
+async function loadMyDittos() {
+  try {
+    const snaps = await Promise.all(['user1', 'user2'].map(f =>
+      getDocs(query(collection(db, 'matches'), where(f, '==', currentUser.uid)))));
+    const people = new Map(); // one entry per person
+    snaps.forEach(s => s.forEach(d => {
+      const m = d.data();
+      people.set(m.user1 === currentUser.uid ? m.user2 : m.user1, m.tier);
+    }));
+    if (!people.size) return;
 
-        await setDoc(doc(db, 'matches', `${currentUser.uid}_${currentMatch.uid}`), {
-          user1: currentUser.uid,
-          user2: currentMatch.uid,
-          tier: currentMatch.tier.tier,
-          createdAt: serverTimestamp()
-        });
-
-        dailyUsed++;
-        await updateDoc(doc(db, 'users', currentUser.uid), { dailyMatchesUsed: dailyUsed, dittosCount: (myData.dittosCount || 0) + 1 });
-        myData.dittosCount = (myData.dittosCount || 0) + 1;
-        updateLimitUI();
-
-      } catch (err) {
-        console.error("Find error:", err);
-        showToast('Error finding match: ' + err.message, 'error');
-        btn.disabled = false; btn.textContent = 'Find My Ditto';
-      }
-    };
-
-    function showMatchCard(match) {
-      document.getElementById('findContainer').style.display = 'none';
-      const card = document.getElementById('matchCard');
-      card.classList.add('show');
-
-      document.getElementById('matchAvatar').innerHTML = avatars[match.avatar] || '&#129504;';
-      document.getElementById('matchName').textContent = match.displayName || 'Ditto User';
-      document.getElementById('matchDittoid').textContent = match.dittoidCode || 'd/---';
-      document.getElementById('matchBio').textContent = match.bio || '';
-
-      const tier = match.tier;
-      const tierEl = document.getElementById('matchTier');
-      tierEl.textContent = `${tier.tier} ${tier.tier === 'True Ditto' ? '&#128154;' : tier.tier === 'Strong Ditto' ? '&#128155;' : '&#128156;'}`;
-      tierEl.className = 'match-tier-badge ' + (tier.tier === 'True Ditto' ? 'tier-true' : tier.tier === 'Strong Ditto' ? 'tier-strong' : 'tier-ditto');
-
-      const breakdown = document.getElementById('matchBreakdown');
-      breakdown.innerHTML = `
-        <div class="match-item"><div class="label">Energy</div><div class="value ${myData.dittoid.energy === match.dittoid.energy ? 'match' : 'nomatch'}">${capitalize(match.dittoid.energy)}</div></div>
-        <div class="match-item"><div class="label">Heart</div><div class="value ${myData.dittoid.heart === match.dittoid.heart ? 'match' : 'nomatch'}">${capitalize(match.dittoid.heart)}</div></div>
-        <div class="match-item"><div class="label">Drive</div><div class="value ${myData.dittoid.drive === match.dittoid.drive ? 'match' : 'nomatch'}">${capitalize(match.dittoid.drive)}</div></div>
-      `;
-    }
-
-    window.skipMatch = function() {
-      document.getElementById('matchCard').classList.remove('show');
-      document.getElementById('findContainer').style.display = 'block';
-      currentMatch = null;
-    };
-
-    window.openChat = function() {
-      if (!currentMatch) return;
-      document.getElementById('chatOverlay').classList.add('show');
-      document.getElementById('chatTitle').textContent = currentMatch.displayName || 'Ditto User';
-      loadChatMessages();
-    };
-
-    window.closeChat = function() {
-      document.getElementById('chatOverlay').classList.remove('show');
-    };
-
-    function loadChatMessages() {
-      if (!currentMatch) return;
-      const chatId = [currentUser.uid, currentMatch.uid].sort().join('_');
-      const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'));
-      onSnapshot(q, (snapshot) => {
-        const container = document.getElementById('chatMessages');
-        container.innerHTML = '';
-        snapshot.forEach(docSnap => {
-          const msg = docSnap.data();
-          const div = document.createElement('div');
-          div.className = 'chat-msg ' + (msg.senderId === currentUser.uid ? 'sent' : 'received');
-          div.textContent = msg.text;
-          container.appendChild(div);
-        });
-        container.scrollTop = container.scrollHeight;
-      }, (err) => {
-        console.error("Chat error:", err);
-      });
-    }
-
-    window.sendMessage = async function() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text || !currentMatch || !myData) return;
-
-      const chatId = [currentUser.uid, currentMatch.uid].sort().join('_');
-      try {
-        await addDoc(collection(db, 'chats', chatId, 'messages'), {
-          senderId: currentUser.uid,
-          senderName: myData.displayName || 'Ditto User',
-          text: text,
-          createdAt: serverTimestamp()
-        });
-        input.value = '';
-      } catch (err) {
-        showToast('Failed to send message', 'error');
-      }
-    };
-
-    async function loadMyDittos() {
-      try {
-        const q = query(collection(db, 'matches'), where('user1', '==', currentUser.uid));
-        const q2 = query(collection(db, 'matches'), where('user2', '==', currentUser.uid));
-        const [snap1, snap2] = await Promise.all([getDocs(q), getDocs(q2)]);
-
-        const matches = [];
-        snap1.forEach(d => matches.push(d.data()));
-        snap2.forEach(d => matches.push(d.data()));
-
-        if (matches.length === 0) return;
-
-        document.getElementById('myDittosSection').style.display = 'block';
-        const list = document.getElementById('dittosList');
-        list.innerHTML = '';
-
-        for (const m of matches) {
-          const otherId = m.user1 === currentUser.uid ? m.user2 : m.user1;
-          const otherDoc = await getDoc(doc(db, 'users', otherId));
-          if (!otherDoc.exists()) continue;
-          const other = otherDoc.data();
-
-          const tierClass = m.tier === 'True Ditto' ? 'tier-true' : m.tier === 'Strong Ditto' ? 'tier-strong' : 'tier-ditto';
-
-          const item = document.createElement('div');
-          item.className = 'dittos-item';
-          item.innerHTML = `
-            <div class="dittos-avatar">${avatars[other.avatar] || '&#129504;'}</div>
-            <div class="dittos-info">
-              <div class="dittos-name">${other.displayName || 'Ditto User'}</div>
-              <div class="dittos-id">${other.dittoidCode || 'd/---'}</div>
-            </div>
-            <div class="dittos-tier ${tierClass}">${m.tier}</div>
-          `;
-          item.onclick = () => {
-            currentMatch = other;
-            openChat();
-          };
-          list.appendChild(item);
-        }
-      } catch (err) {
-        console.error("Load dittos error:", err);
-      }
-    }
-
-    function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '-'; }
-
-    window.showToast = function(msg, type = '') {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.className = 'toast show' + (type ? ' ' + type : '');
-      setTimeout(() => t.classList.remove('show'), 3000);
-    };
-  </script>
+    const rows = await Promise.all([...people].map(async ([uid, tier]) => {
+      const snap = await getDoc(doc(db, 'users', uid));
+      if (!snap.exists()) return null;
+      const other = { ...snap.data(), uid };
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'dittos-item';
+      item.innerHTML = `
+        <div class="dittos-avatar">${avatars[other.avatar] || '&#129504;'}</div>
+        <div class="dittos-info">
+          <div class="dittos-name">${esc(other.displayName || 'Ditto User')}</div>
+          <div class="dittos-id">${esc(other.dittoidCode || 'd/---')}</div>
+        </div>
+        <div class="dittos-tier ${tierClass(tier)}">${esc(tier)}</div>`;
+      item.onclick = () => { currentMatch = other; openChat(); };
+      return item;
+    }));
+    $('myDittosSection').style.display = 'block';
+    $('dittosList').replaceChildren(...rows.filter(Boolean));
+  } catch (err) {
+    console.error('Load dittos error:', err);
+  }
+}
+</script>
 </body>
 </html>
