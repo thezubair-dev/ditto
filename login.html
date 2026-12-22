@@ -146,7 +146,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
     }
     showToast(done ? 'Welcome back!' : 'Welcome! Complete your profile.', 'success');
     const nextParam = new URLSearchParams(window.location.search).get('next');
-    const safeNext = (nextParam === 'ditts.html' || nextParam === 'dittos.html' || nextParam === 'profile.html') ? nextParam : 'ditts.html';
+    const safeNext = (nextParam === 'space.html' || nextParam === 'quiz.html') ? nextParam : 'space.html';
     setTimeout(() => { window.location.href = done ? safeNext : 'quiz.html'; }, 900);
   }
 
