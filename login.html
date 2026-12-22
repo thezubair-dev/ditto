@@ -64,10 +64,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
     </div>
 
     <form id="authForm">
-      <div class="form-group" id="nameGroup" style="display:none;">
-        <label for="name">Full Name</label>
-        <input type="text" id="name" placeholder="Enter your name" autocomplete="name">
-      </div>
       <div class="form-group">
         <label for="email">Email</label>
         <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
@@ -107,7 +103,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
   import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -130,7 +126,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
   const submitBtn = $('submitBtn'), googleBtn = $('googleBtn');
   const urlMode = new URLSearchParams(window.location.search).get('mode');
   let isSignUp = urlMode === 'signup';
-  let creating = false;  // waits for the name to be saved before redirecting
   let userActed = false; // true once the person signs in or up on this page
 
   function showToast(msg, type = '') {
@@ -141,10 +136,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
   }
 
   // Send a signed-in user to their profile or the quiz
-  let leaving = false; // makes sure the redirect runs only once
   async function goNext(user) {
-    if (leaving) return;
-    leaving = true;
     let done = false;
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
@@ -153,19 +145,22 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
       console.error('Auth check error:', err);
     }
     showToast(done ? 'Welcome back!' : 'Welcome! Complete your profile.', 'success');
-    setTimeout(() => { window.location.href = done ? 'dittos.html' : 'quiz.html'; }, 1500);
+    const nextParam = new URLSearchParams(window.location.search).get('next');
+    const safeNext = (nextParam === 'ditts.html' || nextParam === 'dittos.html' || nextParam === 'profile.html') ? nextParam : 'ditts.html';
+    setTimeout(() => { window.location.href = done ? safeNext : 'quiz.html'; }, 900);
   }
 
   onAuthStateChanged(auth, (user) => {
+    $('logoutBtn').style.display = user ? 'inline-block' : 'none';
+    $('backHomeBtn').style.display = user ? 'none' : 'inline-block';
     // Don't redirect an existing session away from the signup form
-    if (user && !creating && (urlMode !== 'signup' || userActed)) goNext(user);
+    if (user && (urlMode !== 'signup' || userActed)) goNext(user);
   });
 
   function applyMode() {
     $('formTitle').textContent = isSignUp ? 'Create Account' : 'Welcome Back';
     $('formSubtitle').textContent = isSignUp ? 'Join Ditto and find your people' : 'Good to see you again';
     submitBtn.textContent = isSignUp ? 'Sign Up' : 'Sign In';
-    $('nameGroup').style.display = isSignUp ? 'block' : 'none';
     $('confirmGroup').style.display = isSignUp ? 'block' : 'none';
     $('toggleQuestion').textContent = isSignUp ? 'Already have an account?' : "Don't have an account?";
     $('toggleLink').textContent = isSignUp ? 'Sign In' : 'Sign Up';
@@ -214,20 +209,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
     submitBtn.textContent = isSignUp ? 'Creating Account...' : 'Signing In...';
     userActed = true;
     try {
-      if (isSignUp) {
-        creating = true;
-        const { user } = await createUserWithEmailAndPassword(auth, email, password);
-        const name = $('name').value.trim();
-        if (name) await updateProfile(user, { displayName: name })
-          .catch((err) => console.error('Name not saved:', err));
-        goNext(user);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password); // redirect happens in onAuthStateChanged
-      }
+      const action = isSignUp ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+      await action(auth, email, password); // redirect happens in onAuthStateChanged
     } catch (error) {
       showToast(errors[error.code] || error.message, 'error');
     } finally {
-      creating = false;
       submitBtn.disabled = false;
       submitBtn.textContent = isSignUp ? 'Sign Up' : 'Sign In';
     }
@@ -239,8 +225,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-off
     googleBtn.disabled = true;
     userActed = true;
     try {
-      // Popup on every device: redirect can lose the session if the site isn't on authDomain
-      await signInWithPopup(auth, provider);
+      if (isMobile()) await signInWithRedirect(auth, provider);
+      else await signInWithPopup(auth, provider);
     } catch (error) {
       showToast(errors[error.code] || error.message, 'error');
       googleBtn.disabled = false;
